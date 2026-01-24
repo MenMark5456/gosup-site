@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GoSup - Мир красочных героев!</title>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/style.css" />
+
+</head>
+<body>
+
+  <!-- SOUND -->
+  <audio id="clickSound" src="assets/sounds/click.mp3"></audio>
+
+  <!-- HEADER / MENU -->
+  <header class="header">
+    <div class="header__inner">
+      <div class="logo">GoSup</div>
+      <div class="title">Мир красочных героев!</div>
+      <nav class="menu">
+        <button class="menu__btn" data-tab="home">Главная</button>
+        <button class="menu__btn" data-tab="rarity">Редкости</button>
+        <button class="menu__btn" data-tab="universe">Вселенная</button>
+        <button class="menu__btn" data-tab="gallery">Галерея</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <main class="main">
+
+    <!-- HOME -->
+    <section class="tab" id="home">
+      <div class="hero">
+        <img src="assets/images/Karla.png" alt="Фон" class="hero__bg" />
+        <div class="hero__text">
+          <h1>GoSup - Мир красочных героев!</h1>
+          <p>Крутой сайт с редкостями, персонажами и галереей.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- RARITY -->
+    <section class="tab" id="rarity">
+      <div class="section-title">Редкости</div>
+      <div class="cards">
+        <!-- Белая -->
+        <div class="card rarity-card" data-rarity="white">
+          <img src="assets/images/1769262933046.png" alt="Белая редкость" />
+          <div class="card__name white">Белая Редкость</div>
+          <div class="card__desc">Кейс с героями слабого уровня.</div>
+        </div>
+
+        <!-- Голубая -->
+        <div class="card rarity-card" data-rarity="blue">
+          <img src="assets/images/Golubaa-Redkost.png" alt="Голубая редкость" />
+          <div class="card__name blue">Голубая Редкость</div>
+          <div class="card__desc">Выше слабих героев, лишь пешки.</div>
+        </div>
+
+        <!-- Зеленая -->
+        <div class="card rarity-card" data-rarity="green">
+          <img src="assets/images/Zelenaa-Redkost.png" alt="Зеленая редкость" />
+          <div class="card__name green">Зеленая Редкость</div>
+          <div class="card__desc">Средняя сила, поистине на волшебство способны.</div>
+        </div>
+
+        <!-- Розовая -->
+        <div class="card rarity-card" data-rarity="pink">
+          <img src="assets/images/Rozovaa-Redkost.png" alt="Розовая редкость" />
+          <div class="card__name pink">Розовая Редкость</div>
+          <div class="card__desc">Выше среднего, Удивительно уничтожают и поражают на пути своём.</div>
+        </div>
+
+        <!-- Красная -->
+        <div class="card rarity-card" data-rarity="red">
+          <img src="assets/images/Krasnaa-Redkost.png" alt="Красная редкость" />
+          <div class="card__name red">Красная Редкость</div>
+          <div class="card__desc">Могучие воины, Редкость их знамя, трудно найти но легко победить!</div>
+        </div>
+
+        <!-- Желтая -->
+        <div class="card rarity-card" data-rarity="yellow">
+          <img src="assets/images/Zeltaa-Redkost.png" alt="Желтая редкость" />
+          <div class="card__name yellow">Желтая Редкость</div>
+          <div class="card__desc">Легче горы раскопать, чем этих героев могучих откопать! Легендарные войска.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- UNIVERSE -->
+    <section class="tab" id="universe">
+      <div class="section-title">Вселенная</div>
+      <div class="universe-text">
+        Здесь будет детальное описание мира...
+      </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section class="tab" id="gallery">
+      <div class="section-title">Галерея</div>
+      <div class="gallery">
+        <a href="assets/images/Lola-Zad.png" target="_blank">
+          <img src="assets/images/Lola-Zad.png" alt="Lola 1" />
+        </a>
+        <a href="assets/images/Lola-Kombizon.png" target="_blank">
+          <img src="assets/images/Lola-Kombizon.png" alt="Lola 2" />
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- JS -->
+  <script src="js/main.js"></script>
+</body>
+</html>
