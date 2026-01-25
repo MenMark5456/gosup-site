@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Розовая Редкость - GoSup</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #24243e, #302b63, #0f0c29);
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .rarity-title {
+            font-size: 3rem;
+            color: #ff00d4;
+            text-shadow: 0 0 20px rgba(255, 0, 212, 0.7);
+        }
+        .heroes-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        .hero-card {
+            background: rgba(255, 0, 212, 0.1);
+            border: 2px solid #ff00d4;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .hero-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(255, 0, 212, 0.3);
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 40px;
+            padding: 15px 30px;
+            background: #ff00d4;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="rarity-title">💖 Розовая Редкость</h1>
+            <p>Элитные воины с мощными способностями</p>
+            <p>Папка: /rarity/pink/</p>
+        </div>
+        
+        <div class="rarity-info">
+            <h2>📖 Описание редкости</h2>
+            <p>Розовая редкость представляет собой элитных воинов, обладающих исключительными способностями и силой. Эти герои редки и ценны в любой команде.</p>
+            
+            <h2>👑 Герои этой редкости:</h2>
+            <div class="heroes-list">
+                <div class="hero-card" onclick="location.href='heroes/mia/'">
+                    <h3>Мия Ai</h3>
+                    <p>Искусственный интеллект, созданный Наби</p>
+                    <p>Папка: /rarity/pink/heroes/mia/</p>
+                </div>
+                
+                <div class="hero-card" onclick="location.href='heroes/chupa/'">
+                    <h3>Чупа</h3>
+                    <p>Загадочное существо с розовой аурой</p>
+                    <p>Папка: /rarity/pink/heroes/chupa/</p>
+                </div>
+            </div>
+        </div>
+        
+        <a href="../../index.html" class="back-link">← Вернуться на главную</a>
+    </div>
+</body>
+</html>
