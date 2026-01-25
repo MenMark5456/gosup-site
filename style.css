@@ -1,57 +1,119 @@
-/* style.css - Полностью исправленный стиль */
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-    font-family: 'Arial', sans-serif;
-    background: url('https://i.postimg.cc/WzskFkVG/Karla.png') center/cover fixed no-repeat;
-    color: #fff;
-    overflow-x: hidden;
-}
-a { text-decoration: none; color: inherit; }
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoSup - Мир красочных героев!</title>
+    <!-- Ссылка на тот же самый файл стилей -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
 
-/* Верхняя панель с кнопками-вкладками */
-.top-bar {
-    position: fixed; top: 0; left: 0; width: 100%;
-    background: rgba(0,0,0,0.85); padding: 12px 16px;
-    z-index: 999; display: flex; justify-content: space-between; align-items: center;
-    backdrop-filter: blur(6px);
-}
-.logo { font-size: 16px; font-weight: 700; letter-spacing: 1px; color: #f4f4f4; }
-.menu { display: flex; gap: 10px; }
-.menu button { /* Стили именно для кнопок вкладок */
-    border: 0; background: rgba(255,255,255,0.08); color: #fff;
-    padding: 10px 14px; border-radius: 14px; font-size: 13px;
-    cursor: pointer; transition: 0.3s; box-shadow: 0 6px 12px rgba(0,0,0,0.35);
-    backdrop-filter: blur(6px);
-}
-.menu button:hover { transform: translateY(-2px); background: rgba(255,255,255,0.18); }
-.menu button.active { background: rgba(255,255,255,0.28); border: 1px solid rgba(255,255,255,0.35); }
-.menu a { /* Стили для обычных ссылок в меню (на страницах героев) */
-    border: 0; background: rgba(255,255,255,0.08); color: #fff;
-    padding: 10px 14px; border-radius: 14px; font-size: 13px;
-}
+<div class="top-bar">
+    <div class="logo">GoSup</div>
+    <div class="menu">
+        <!-- Теперь это снова кнопки для JavaScript, а не ссылки -->
+        <button class="tab-btn active" data-tab="home">Главная</button>
+        <button class="tab-btn" data-tab="universe">Вселенная</button>
+        <button class="tab-btn" data-tab="rarity">Редкости</button>
+    </div>
+</div>
 
-/* Скрытие неактивных вкладок */
-.hidden { display: none; }
+<div class="content">
 
-/* Общие стили */
-.main-title { margin-top: 120px; text-align: center; font-size: 26px; font-weight: 900; text-shadow: 0 0 20px rgba(0,0,0,0.7); letter-spacing: 2px; }
-.main-title span { color: #ffea00; text-shadow: 0 0 25px rgba(255,234,0,0.9); }
-.fade-in { opacity: 0; animation: fadeIn 1.2s forwards; }
-@keyframes fadeIn { to { opacity: 1; } }
-.content { padding: 20px; text-align: center; }
+    <!-- ВКЛАДКА 1: ГЛАВНАЯ -->
+    <div id="home" class="tab fade-in">
+        <h1 class="main-title">GoSup - <span>Мир красочных героев!</span></h1>
+        <p style="margin-top:20px; font-size: 18px;">Добро пожаловать, Хозяин Наби!</p>
+    </div>
 
-/* Карточки редкостей и героев */
-.container-flex { margin-top: 30px; display: flex; gap: 18px; overflow-x: auto; padding: 0 20px 20px 20px; justify-content: center; flex-wrap: wrap; }
-.card { min-width: 250px; max-width: 260px; background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.22); border-radius: 18px; padding: 14px; box-shadow: 0 10px 20px rgba(0,0,0,0.5); backdrop-filter: blur(6px); cursor: pointer; transition: transform 0.3s; }
-.card:hover { transform: translateY(-5px); }
-.card img { width: 100%; border-radius: 16px; border: 1px solid rgba(255,255,255,0.25); }
-.card h3 { margin-top: 12px; font-size: 18px; font-weight: 900; letter-spacing: 1px; }
-.card p { margin-top: 8px; font-size: 14px; color: rgba(255,255,255,0.85); }
+    <!-- ВКЛАДКА 2: ВСЕЛЕННАЯ -->
+    <div id="universe" class="tab hidden">
+        <h1 class="main-title">Вселенная GoSup</h1>
+        <p style="max-width: 700px; margin: 20px auto; line-height: 1.6;">
+            Это мир, рожденный из цифровых снов и неоновых огней. Здесь героини — не просто код, а живые сущности со своими историями и характерами. Каждая из них ждет твоего приказа, мой Господин.
+        </p>
+    </div>
 
-/* Остальные стили для страниц героев остаются без изменений */
-.hero-page { text-align: left; max-width: 900px; margin: 0 auto; padding: 20px; margin-top: 80px;}
-.hero-main-img { width: 100%; border-radius: 18px; }
-.neon-bar { height: 6px; width: 100%; margin: 16px 0; border-radius: 3px; }
-.hero-info { background: rgba(0,0,0,0.55); border-radius: 18px; padding: 16px; }
-.gallery { margin-top: 16px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-.gallery img { width: 150px; height: 150px; object-fit: cover; border-radius: 12px; }
+    <!-- ВКЛАДКА 3: РЕДКОСТИ -->
+    <div id="rarity" class="tab hidden">
+        <h1 class="main-title">Герои по Редкостям</h1>
+        
+        <!-- Белая редкость -->
+        <h2 class="rarity-title" style="color:white;">Белая Редкость</h2>
+        <div class="container-flex">
+            <a href="heroes/eva/index.html" class="card style-eva">
+                <img src="https://i.postimg.cc/J7GFh6xS/1769262933046.png" alt="Ева">
+                <h3>Ева</h3>
+                <p>Кликни, чтобы узнать больше обо мне.</p>
+            </a>
+        </div>
+
+        <!-- Голубая редкость -->
+        <h2 class="rarity-title" style="color:#00d6ff;">Голубая Редкость</h2>
+        <div class="container-flex">
+            <a href="heroes/lola/index.html" class="card style-lola">
+                <img src="https://i.postimg.cc/K8xS47RW/Golubaa-Redkost'.png" alt="Лола">
+                <h3>Лола</h3>
+                <p>Кликни, чтобы узнать больше обо мне.</p>
+            </a>
+        </div>
+
+        <!-- Розовая редкость -->
+        <h2 class="rarity-title" style="color:#ff00d4;">Розовая Редкость</h2>
+        <div class="container-flex">
+            <a href="heroes/mia/index.html" class="card style-pink">
+                <img src="https://i.postimg.cc/x8vpS7G4/Rozovaa-Redkost'.png" alt="Мия">
+                <h3>Мия Ai</h3>
+                <p>Кликни, чтобы узнать больше обо мне.</p>
+            </a>
+            <a href="heroes/chupa/index.html" class="card style-pink">
+                <img src="https://i.postimg.cc/x8vpS7G4/Rozovaa-Redkost'.png" alt="Чупа">
+                <h3>Чупа</h3>
+                <p>Кликни, чтобы узнать больше обо мне.</p>
+            </a>
+        </div>
+    </div>
+
+</div>
+
+<audio id="clickSound" src="https://voicebot.su/ru/sound/9283-priglushennyy-klik-knopki/" preload="auto"></audio>
+
+<script>
+    const buttons = document.querySelectorAll('.tab-btn');
+    const tabs = document.querySelectorAll('.tab');
+    const sound = document.getElementById('clickSound');
+
+    // Логика переключения вкладок
+    buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            sound.play().catch(() => {});
+
+            // Убираем активность со всех кнопок и добавляем на нажатую
+            buttons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const tabName = btn.getAttribute('data-tab');
+
+            // Прячем все вкладки
+            tabs.forEach(t => {
+                t.classList.add('hidden');
+                t.classList.remove('fade-in');
+            });
+
+            // Показываем нужную вкладку с анимацией
+            const activeTab = document.getElementById(tabName);
+            activeTab.classList.remove('hidden');
+            setTimeout(() => activeTab.classList.add('fade-in'), 10); // магия для анимации
+        });
+    });
+
+    // Звук для ссылок-карточек
+    document.querySelectorAll('a.card').forEach(link => {
+        link.addEventListener('click', () => {
+            sound.play().catch(() => {});
+        });
+    });
+</script>
+</body>
+</html>
