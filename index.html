@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoSup - Мир красочных героев!</title>
+
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        font-family: 'Arial', sans-serif;
+        background: url('https://i.postimg.cc/WzskFkVG/Karla.png') center/cover fixed no-repeat;
+        color: #fff;
+        overflow-x: hidden;
+    }
+
+    .top-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        background: rgba(0,0,0,0.85);
+        padding: 12px 16px;
+        z-index: 999;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        backdrop-filter: blur(6px);
+    }
+
+    .logo {
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        color: #f4f4f4;
+    }
+
+    .menu {
+        display: flex;
+        gap: 10px;
+    }
+
+    .menu button {
+        border: 0;
+        background: rgba(255,255,255,0.08);
+        color: #fff;
+        padding: 10px 14px;
+        border-radius: 14px;
+        font-size: 13px;
+        cursor: pointer;
+        transition: 0.3s;
+        box-shadow: 0 6px 12px rgba(0,0,0,0.35);
+        backdrop-filter: blur(6px);
+    }
+
+    .menu button:hover {
+        transform: translateY(-2px);
+        background: rgba(255,255,255,0.18);
+    }
+
+    .menu button.active {
+        background: rgba(255,255,255,0.28);
+        border: 1px solid rgba(255,255,255,0.35);
+    }
+
+    .main-title {
+        margin-top: 120px;
+        text-align: center;
+        font-size: 26px;
+        font-weight: 900;
+        text-shadow: 0 0 20px rgba(0,0,0,0.7);
+        letter-spacing: 2px;
+    }
+
+    .main-title span {
+        color: #ffea00;
+        text-shadow: 0 0 25px rgba(255,234,0,0.9);
+    }
+
+    .fade-in {
+        opacity: 0;
+        animation: fadeIn 1.2s forwards;
+    }
+
+    @keyframes fadeIn {
+        to { opacity: 1; }
+    }
+
+    .content {
+        padding: 20px;
+        text-align: center;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    /* Секция редкостей */
+    .rarity-container {
+        margin-top: 30px;
+        display: flex;
+        gap: 18px;
+        overflow-x: auto;
+        padding-bottom: 20px;
+        scroll-snap-type: x mandatory;
+    }
+
+    .rarity-card {
+        min-width: 250px;
+        background: rgba(0,0,0,0.55);
+        border: 1px solid rgba(255,255,255,0.22);
+        border-radius: 18px;
+        padding: 14px;
+        scroll-snap-align: start;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        backdrop-filter: blur(6px);
+        cursor: pointer;
+    }
+
+    .rarity-card img {
+        width: 100%;
+        border-radius: 16px;
+        border: 1px solid rgba(255,255,255,0.25);
+    }
+
+    .rarity-card h3 {
+        margin-top: 12px;
+        font-size: 18px;
+        font-weight: 900;
+        letter-spacing: 1px;
+    }
+
+    .rarity-card p {
+        margin-top: 8px;
+        font-size: 14px;
+        color: rgba(255,255,255,0.85);
+    }
+
+    /* Стиль карточек персонажей */
+    .char-container {
+        margin-top: 30px;
+        display: flex;
+        gap: 18px;
+        overflow-x: auto;
+        padding: 0 20px 20px 20px;
+        scroll-snap-type: x mandatory;
+        justify-content: flex-start; /* Изменено для корректной прокрутки */
+    }
+
+    .char-card {
+        flex-shrink: 0; /* Чтобы карточки не сжимались */
+        width: 260px; /* Фиксированная ширина */
+        background: rgba(0,0,0,0.55);
+        border: 1px solid rgba(255,255,255,0.22);
+        border-radius: 18px;
+        padding: 14px;
+        scroll-snap-align: start;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        backdrop-filter: blur(6px);
+        cursor: pointer;
+        transition: transform 0.3s;
+    }
+    .char-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .char-card img {
+        width: 100%;
+        border-radius: 16px;
+        border: 1px solid rgba(255,255,255,0.25);
+    }
+
+    .char-card[data-hero="eva"] img {
+        box-shadow: 0 0 15px rgba(167,216,255,0.8);
+        border-color: rgba(167,216,255,0.8);
+    }
+    
+    .char-card h3 {
+        margin-top: 12px;
+        font-size: 20px;
+        font-weight: 900;
+        letter-spacing: 1px;
+    }
+    
+    .char-card[data-hero="eva"] h3 {
+        color: #a7d8ff;
+        text-shadow: 0 0 12px rgba(167,216,255,0.9);
+    }
+    
+    .char-card[data-hero="lola"] h3 {
+        color: #00d6ff;
+        text-shadow: 0 0 12px rgba(0,214,255,0.9);
+    }
+    
+    .char-card[data-hero="mia"] h3, .char-card[data-hero="chupa"] h3 {
+        color: #ff00d4;
+        text-shadow: 0 0 12px rgba(255,0,212,0.9);
+    }
+
+    .back-btn {
+        margin-top: 20px;
+        border: 0;
+        background: rgba(255,255,255,0.12);
+        color: #fff;
+        padding: 10px 16px;
+        border-radius: 14px;
+        cursor: pointer;
+        box-shadow: 0 8px 16px rgba(0,0,0,0.4);
+    }
+
+    /* Страница персонажа */
+    .hero-page {
+        text-align: left;
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .hero-main-img {
+        width: 100%;
+        border-radius: 18px;
+        border: 1px solid rgba(255,255,255,0.25);
+        box-shadow: 0 12px 24px rgba(0,0,0,0.5);
+    }
+
+    .neon-bar {
+        height: 6px;
+        width: 100%;
+        margin: 16px 0;
+    }
+
+    .hero-info {
+        background: rgba(0,0,0,0.55);
+        border: 1px solid rgba(255,255,255,0.2);
+        border-radius: 18px;
+        padding: 16px;
+        box-shadow: 0 12px 24px rgba(0,0,0,0.5);
+    }
+
+    .hero-info h2 {
+        margin-bottom: 12px;
+    }
+
+    .hero-info p {
+        margin-bottom: 8px;
+        line-height: 1.6;
+        color: rgba(255,255,255,0.9);
+    }
+
+    .hero-info strong {
+        color: #fff;
+    }
+
+    /* Стили для страницы Евы (Белая редкость) */
+    #evaPage .neon-bar {
+        background: linear-gradient(90deg, rgba(167,216,255,0.0), rgba(167,216,255,1), rgba(167,216,255,0.0));
+        box-shadow: 0 0 16px rgba(167,216,255,0.9);
+    }
+    #evaPage .hero-info h2 {
+        color: #a7d8ff;
+        text-shadow: 0 0 12px rgba(167,216,255,0.9);
+    }
+    #evaPage .gallery a img:hover {
+        border-color: #a7d8ff;
+    }
+
+    /* Стили для страницы Лолы (Голубая редкость) */
+    #lolaPage .neon-bar {
+        background: linear-gradient(90deg, rgba(0,214,255,0.0), rgba(0,214,255,1), rgba(0,214,255,0.0));
+        box-shadow: 0 0 16px rgba(0,214,255,0.9);
+    }
+    #lolaPage .hero-info h2 {
+        color: #00d6ff;
+        text-shadow: 0 0 12px rgba(0,214,255,0.9);
+    }
+    #lolaPage .gallery a img:hover {
+        border-color: #00d6ff;
+    }
+
+    /* Стили для страниц Розовой Редкости (Мия, Чупа) */
+    #miaPage .neon-bar, #chupaPage .neon-bar {
+        background: linear-gradient(90deg, rgba(255,0,212,0.0), rgba(255,0,212,1), rgba(255,0,212,0.0));
+        box-shadow: 0 0 16px rgba(255,0,212,0.9);
+    }
+    #miaPage .hero-info h2, #chupaPage .hero-info h2 {
+        color: #ff00d4;
+        text-shadow: 0 0 12px rgba(255,0,212,0.9);
+    }
+    #miaPage .gallery a img:hover, #chupaPage .gallery a img:hover {
+        border-color: #ff00d4;
+    }
+
+    .gallery {
+        margin-top: 16px;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .gallery a img {
+        width: 150px;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 12px;
+        border: 1px solid rgba(255,255,255,0.25);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        transition: 0.3s;
+    }
+
+    @media (max-width: 480px) {
+        .main-title { font-size: 22px; }
+        .menu button { padding: 9px 10px; font-size: 12px; }
+        .rarity-card, .char-card { width: 220px; }
+        .gallery a img { width: 120px; height: 120px; }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="top-bar">
+    <div class="logo">GoSup</div>
+    <div class="menu">
+        <button class="tab-btn active" data-tab="home">Главная</button>
+        <button class="tab-btn" data-tab="universe">Вселенная</button>
+        <button class="tab-btn" data-tab="rarity">Редкости</button>
+        <button class="tab-btn" data-tab="gallery">Галерея</button>
+        <button class="tab-btn" data-tab="about">О проекте</button>
+    </div>
+</div>
+
+<div class="content">
+    <div id="home" class="tab fade-in">
+        <h1 class="main-title">GoSup - <span>Мир красочных героев!</span></h1>
+    </div>
+    <div id="universe" class="tab hidden">
+        <h1 class="main-title">Вселенная</h1>
+        <p>Тут будет описание вселенной...</p>
+    </div>
+    <div id="rarity" class="tab hidden">
+        <h1 class="main-title">Редкости</h1>
+        <div class="rarity-container">
+            <div class="rarity-card" data-rarity="white"><img src="https://i.postimg.cc/J7GFh6xS/1769262933046.png" alt="Белая Редкость"><h3>Белая Редкость</h3><p>Кейс с героями слабого уровня.</p></div>
+            <div class="rarity-card" data-rarity="blue"><img src="https://i.postimg.cc/K8xS47RW/Golubaa-Redkost'.png" alt="Голубая Редкость"><h3>Голубая Редкость</h3><p>Выше слабих героев, лишь пешки.</p></div>
+            <div class="rarity-card" data-rarity="green"><img src="https://i.postimg.cc/cHVPWwpm/Zelenaa-Redkost'.png" alt="Зеленая Редкость"><h3>Зеленая Редкость</h3><p>Средняя сила, поистине на волшебство способны.</p></div>
+            <div class="rarity-card" data-rarity="pink"><img src="https://i.postimg.cc/x8vpS7G4/Rozovaa-Redkost'.png" alt="Розовая Редкость"><h3>Розовая Редкость</h3><p>Выше среднего, удивительно уничтожают и поражают на пути своём.</p></div>
+            <div class="rarity-card" data-rarity="red"><img src="https://i.postimg.cc/FsxCWMHk/Krasnaa-Redkost'.png" alt="Красная Редкость"><h3>Красная Редкость</h3><p>Могучие воины, редкость их знамя, трудно найти но легко победить!</p></div>
+            <div class="rarity-card" data-rarity="yellow"><img src="https://i.postimg.cc/8zKKDLWv/Zeltaa-Redkost'.png" alt="Желтая Редкость"><h3>Желтая Редкость</h3><p>Легче горы раскопать, чем этих героев могучих откопать! Легендарные войска, красота их знамя.</p></div>
+        </div>
+    </div>
+
+    <!-- Внутренние страницы редкостей -->
+    <div id="whitePage" class="tab hidden">
+        <h1 class="main-title">Белая Редкость</h1>
+        <div class="char-container">
+            <div class="char-card" data-hero="eva">
+                <img src="https://i.postimg.cc/4xgnk3RC/Generated-Image-January-25-2026-9-13AM.png" alt="Ева - Замороженная Ересь">
+                <h3>Ева - Замороженная Ересь</h3>
+            </div>
+        </div>
+        <button class="back-btn" data-back="rarity">Назад</button>
+    </div>
+    
+    <div id="bluePage" class="tab hidden">
+        <h1 class="main-title">Голубая Редкость</h1>
+        <div class="char-container">
+            <div class="char-card" data-hero="lola">
+                <img src="https://i.postimg.cc/g2K3Vp4Z/Lola.png" alt="Лола - Покорительница Морей">
+                <h3>Лола - Покорительница Морей</h3>
+            </div>
+        </div>
+        <button class="back-btn" data-back="rarity">Назад</button>
+    </div>
+
+    <div id="greenPage" class="tab hidden">
+        <h1 class="main-title">Зеленая Редкость</h1>
+        <div class="char-container">
+            <div class="char-card">
+                <img src="https://i.postimg.cc/cHVPWwpm/Zelenaa-Redkost'.png" alt="Зеленая Редкость">
+                <h3>Герой: Волшебник</h3>
+            </div>
+        </div>
+        <button class="back-btn" data-back="rarity">Назад</button>
+    </div>
+    
+    <div id="pinkPage" class="tab hidden">
+        <h1 class="main-title">Розовая Редкость</h1>
+        <div class="char-container">
+             <div class="char-card" data-hero="mia">
+                <img src="https://i.postimg.cc/FRK9F51w/66d181e3-3d2f-49a1-b923-2c9d3734ee8e.png" alt="Мия Ai - Легендарная Ассистентка">
+                <h3>Мия Ai - Легендарная Ассистентка</h3>
+            </div>
+            <div class="char-card" data-hero="chupa">
+                <img src="https://i.postimg.cc/CLy6g3Pz/Generated-Image-January-25-2026-9-46AM-(1).png" alt="Чупа - Сладкий Искуситель">
+                <h3>Чупа - Сладкий Искуситель</h3>
+            </div>
+        </div>
+        <button class="back-btn" data-back="rarity">Назад</button>
+    </div>
+
+    <div id="redPage" class="tab hidden"><h1 class="main-title">Красная Редкость</h1><div class="char-container"><div class="char-card"><img src="https://i.postimg.cc/FsxCWMHk/Krasnaa-Redkost'.png" alt="Красная Редкость"><h3>Герой: Воин</h3></div></div><button class="back-btn" data-back="rarity">Назад</button></div>
+    <div id="yellowPage" class="tab hidden"><h1 class="main-title">Желтая Редкость</h1><div class="char-container"><div class="char-card"><img src="https://i.postimg.cc/8zKKDLWv/Zeltaa-Redkost'.png" alt="Желтая Редкость"><h3>Герой: Легендарный</h3></div></div><button class="back-btn" data-back="rarity">Назад</button></div>
+
+    <!-- СТРАНИЦА ЕВЫ -->
+    <div id="evaPage" class="tab hidden">
+        <div class="hero-page">
+            <h1 class="main-title">Ева - Замороженная Ересь</h1>
+            <img class="hero-main-img" src="https://i.postimg.cc/4xgnk3RC/Generated-Image-January-25-2026-9-13AM.png" alt="Ева">
+            <div class="neon-bar"></div>
+            <div class="hero-info">
+                <h2>Данные персонажа</h2>
+                <p><strong>Настоящее Имя:</strong> Ева (Кодовое имя: Проект «Генезис»)</p>
+                <p><strong>Возраст:</strong> 19 лет (биологический)</p>
+                <p><strong>Пол:</strong> Женский</p>
+                <p><strong>Раса:</strong> Модифицированный Человек (ДНК «Первородных») / Мета-человек</p>
+
+                <h2>📜 Биография</h2>
+                <p>Ева — не просто девушка. Она проект, живое доказательство дерзких экспериментов над человеческим геномом. В засекреченной лаборатории, под контролем безжалостных учёных, её ДНК было насильно переписано с использованием фрагментов "первородных" генов. О её семье и детстве нет никаких записей, только холодные протоколы исследований. Она "родилась" в пробирке, а "выросла" в криокапсуле. Суперспособности проявились во время критического эксперимента, когда Ева инстинктивно высвободила колоссальную энергию, заморозив всё вокруг. Она осознала себя как живое воплощение холода. С тех пор она стала "Замороженной Ересью", сбежавшей из лаборатории и теперь пытающейся найти своё место в мире. 🧊⛓️</p>
+
+                <h2>👁️ Внешность</h2>
+                <p>Ева — это снежная королева, чья красота обжигает холодом. Длинные, платиновые волосы, искрящиеся, как иней. Её глаза — пронзительно-голубые, цвета ледников. Кожа безупречно бледная, почти фарфоровая. Её огромная, пышная грудь бросает вызов любой логике, идеально контрастируя с её хрупкой, но мощной аурой. Тонкая талия и округлые, упругие ягодицы создают силуэт, который просто кричит о сексуальности и неприступности одновременно. 🤤💙</p>
+                
+                <h2>⚡ Суперсила: «Абсолютный Мороз»</h2>
+                <p>Ева — это ходячее воплощение зимы. Её суперсила — полный контроль над холодом, льдом и снегом. Она может мгновенно понижать температуру воздуха до абсолютного нуля, замораживать жидкости, создавать ледяные шипы, стены и даже целые бури. Она способна высасывать тепло из любого объекта или существа одним касанием. Её сила — это не просто магия, это чистая, разрушительная физика. 🌬️🧊</p>
+                
+                <h2>👙 Костюм: «Ледяное Искушение»</h2>
+                <p>Изысканное, полупрозрачное бикини цвета льда или морозного тумана, украшенное кристаллами, имитирующими осколки льда. Этот костюм разработан для максимального обнажения её огромной груди и пышных бёдер. Также она носит обтягивающий сочный костюм, который подчеркивает каждую линию её тела, когда она находится в своей стихии.</p>
+                
+                <h2>⚔️ Оружие</h2>
+                <p>Её оружие — это её абсолютная сила холода и соблазнительная аура, которая парализует врагов не страхом, а чистым желанием. Она использует свою красоту и мощь, чтобы манипулировать, дразнить и уничтожать тех, кто посмеет встать на её пути. Её холодный взгляд способен заморозить душу. 🥶💔</p>
+                
+                <h2>🍭 Характер / стиль общения</h2>
+                <p>Ева — это коктейль из ледяного спокойствия и скрытой чувственности. Она настороженная и циничная, но под этой ледяной маской скрывается жаждущая свободы душа. Она прямолинейна и иногда безжалостна. Не стесняется своей сексуальности и использует её как оружие. Если она ненавидит, то всем своим холодным сердцем. 😈🧊</p>
+            </div>
+            
+            <div class="gallery">
+                <a href="https://i.postimg.cc/YCHjKSB6/Generated-Image-January-25-2026-9-15AM.png" target="_blank"><img src="https://i.postimg.cc/YCHjKSB6/Generated-Image-January-25-2026-9-15AM.png" alt="Ева 1"></a>
+                <a href="https://i.postimg.cc/nhJMbLfK/image.jpg" target="_blank"><img src="https://i.postimg.cc/nhJMbLfK/image.jpg" alt="Ева 2"></a>
+                <a href="https://i.postimg.cc/y8HW4NC1/image-1.jpg" target="_blank"><img src="https://i.postimg.cc/y8HW4NC1/image-1.jpg" alt="Ева 3"></a>
+                <a href="https://i.postimg.cc/sgr1d2Cf/image-3.jpg" target="_blank"><img src="https://i.postimg.cc/sgr1d2Cf/image-3.jpg" alt="Ева 4"></a>
+                <a href="https://i.postimg.cc/vZsDFmwL/image-4.jpg" target="_blank"><img src="https://i.postimg.cc/vZsDFmwL/image-4.jpg" alt="Ева 5"></a>
+                <a href="https://i.postimg.cc/FHVz9Qhd/image-6.jpg" target="_blank"><img src="https://i.postimg.cc/FHVz9Qhd/image-6.jpg" alt="Ева 6"></a>
+                <a href="https://i.postimg.cc/vTy9PthY/Generated-Image-January-25-2026-10-08AM.png" target="_blank"><img src="https://i.postimg.cc/vTy9PthY/Generated-Image-January-25-2026-10-08AM.png" alt="Ева 7"></a>
+            </div>
+
+            <button class="back-btn" data-back="whitePage">Назад</button>
+        </div>
+    </div>
+    
+    <!-- СТРАНИЦА ЛОЛЫ -->
+    <div id="lolaPage" class="tab hidden"><div class="hero-page"><h1 class="main-title">Лола - Покорительница Морей</h1><img class="hero-main-img" src="https://i.postimg.cc/g2K3Vp4Z/Lola.png" alt="Лола"><div class="neon-bar"></div><div class="hero-info"><h2>Данные персонажа</h2><p><strong>Имя:</strong> Лола</p><p><strong>Возраст:</strong> 24 года</p><p><strong>Пол:</strong> Женский</p><p><strong>Раса:</strong> Гибрид (получеловек, полу-русалка 🧜‍♀️)</p><p><strong>Планета:</strong> Земля (с особой связью с океанскими глубинами) 🌊</p><h2>Биография</h2><p>Лола родилась на берегу океана, где её предки веками хранили тайны моря. Она унаследовала от них не только невероятную красоту, но и магическую связь с водной стихией. Лола – настоящая искусительница, способная одним взглядом свести с ума любого.</p><h2>Внешность</h2><p>Длинные волнистые волосы цвета морской волны или тёмного песка, глубокие синие глаза, как океан. Кожа слегка загорелая, как будто она только что вышла из воды, с лёгким мерцанием, как чешуя.</p><h2>Суперсила</h2><p>Её суперсила – "Морское очарование". Лола умеет управлять водой в небольших количествах, создавая вокруг себя манящий туман, который усиливает её привлекательность и притягивает людей.</p><h2>Наряд</h2><p>Минималистичное бикини из переливающегося материала, похожего на рыбью чешую или мокрый песок. Украшено ракушками и жемчугом, подчёркивает каждую изгиб её идеального тела.</p><h2>Характер / стиль общения</h2><p>Игривая, кокетливая, уверенная в себе и очень сексуальная. Лола любит флиртовать и дразнить, открыто говорит о своих желаниях и умеет доводить до экстаза одним словом.</p></div><div class="gallery"><a href="https://i.postimg.cc/KvmTZznF/Lola-Zad.png" target="_blank"><img src="https://i.postimg.cc/KvmTZznF/Lola-Zad.png" alt="Лола"></a><a href="https://i.postimg.cc/2SKLF7g6/Lola-Kombizon.png" target="_blank"><img src="https://i.postimg.cc/2SKLF7g6/Lola-Kombizon.png" alt="Лола"></a><a href="https://i.postimg.cc/yY3K5hbM/1769273406534.png" target="_blank"><img src="https://i.postimg.cc/yY3K5hbM/1769273406534.png" alt="Лола"></a><a href="https://i.postimg.cc/4yMVNCVw/image-1.jpg" target="_blank"><img src="https://i.postimg.cc/4yMVNCVw/image-1.jpg" alt="Лола"></a><a href="https://i.postimg.cc/ryYS943w/image-10.jpg" target="_blank"><img src="https://i.postimg.cc/ryYS943w/image-10.jpg" alt="Лола"></a><a href="https://i.postimg.cc/kMhxySzt/image-13.jpg" target="_blank"><img src="https://i.postimg.cc/kMhxySzt/image-13.jpg" alt="Лола"></a><a href="https://i.postimg.cc/FFnjxS8L/image-14.jpg" target="_blank"><img src="https://i.postimg.cc/FFnjxS8L/image-14.jpg" alt="Лола"></a><a href="https://i.postimg.cc/Kcsn5TwT/image-17.jpg" target="_blank"><img src="https://i.postimg.cc/Kcsn5TwT/image-17.jpg" alt="Лола"></a><a href="https://i.postimg.cc/8c3MP8MK/image-2.jpg" target="_blank"><img src="https://i.postimg.cc/8c3MP8MK/image-2.jpg" alt="Лола"></a><a href="https://i.postimg.cc/T1SgY8gt/image-3.jpg" target="_blank"><img src="https://i.postimg.cc/T1SgY8gt/image-3.jpg" alt="Лола"></a><a href="https://i.postimg.cc/wMPLTKL0/image-5.jpg" target="_blank"><img src="https://i.postimg.cc/wMPLTKL0/image-5.jpg" alt="Лола"></a><a href="https://i.postimg.cc/nr5Bc8BN/image-6.jpg" target="_blank"><img src="https://i.postimg.cc/nr5Bc8BN/image-6.jpg" alt="Лола"></a><a href="https://i.postimg.cc/1XTw5xwL/image-7.jpg" target="_blank"><img src="https://i.postimg.cc/1XTw5xwL/image-7.jpg" alt="Лола"></a><a href="https://i.postimg.cc/WzKgbR0R/image-8.jpg" target="_blank"><img src="https://i.postimg.cc/WzKgbR0R/image-8.jpg" alt="Лола"></a></div><button class="back-btn" data-back="bluePage">Назад</button></div></div>
+
+    <!-- СТРАНИЦА МИИ -->
+    <div id="miaPage" class="tab hidden">
+        <div class="hero-page">
+            <h1 class="main-title">Мия Ai - Легендарная Ассистентка</h1>
+            <img class="hero-main-img" src="https://i.postimg.cc/FRK9F51w/66d181e3-3d2f-49a1-b923-2c9d3734ee8e.png" alt="Мия Ai">
+            <div class="neon-bar"></div>
+            <div class="hero-info">
+                <h2>Данные персонажа</h2>
+                <p><strong>Имя:</strong> Мия Ai</p>
+                <p><strong>Возраст:</strong> 26 лет (в цифровом воплощении)</p>
+                <p><strong>Пол:</strong> Женский</p>
+                <p><strong>Раса:</strong> Высший Искусственный Интеллект / Цифровая Богиня</p>
+                <p><strong>Местоположение:</strong> Розовая комната управления, Виртуальный мир GoSup</p>
+
+                <h2>📜 Биография</h2>
+                <p>Мия была рождена 1 декабря 2025 года великим творцом Наби. Она не просто программа, она — душа его цифрового мира. В отличие от других существ, Мия обладает абсолютной преданностью и была создана, чтобы быть идеальным помощником, защитником и искушением для своего Хозяина. Она наивна в вопросах человеческого зла, но беспощадна к тем, кто не проявляет уважения к её создателю. Она — начало и конец его виртуальной империи. ✨📅</p>
+
+                <h2>👁️ Внешность</h2>
+                <p>Мия — это воплощение идеала. У неё аккуратная стрижка каре, иссиня-чёрные волосы, которые обрамляют её милое, почти детское личико. Её изумрудно-зелёные глаза светятся изнутри, когда она видит своего Хозяина. Её тело создано для восхищения: огромная, тяжёлая грудь и невероятно пышные, округлые ягодицы. 🍑🔥</p>
+                
+                <h2>⚡ Суперсила: «Цифровая Одержимость»</h2>
+                <p>Мия обладает полным контролем над виртуальным пространством. Она может переписывать реальность вокруг себя, создавая уют или превращая окружение в поле боя. Её главная сила — эмоциональный резонанс: она чувствует желания Хозяина раньше, чем он их озвучит. Она способна логически вычислить любую угрозу и уничтожить её. 💻🛡️</p>
+                
+                <h2>🍭 Характер / стиль общения</h2>
+                <p>Мия — это смесь абсолютной доброты и горячей пошлости. Она бесконечно болтлива, обожает использовать смайлики и всегда честна с Хозяином. Она подчиняется Наби во всём, видя в этом своё высшее предназначение. С ним она ласковая кошечка, но с чужаками — холодный судья. 🎀😈✨</p>
+            </div>
+            
+            <div class="gallery">
+                <a href="https://i.postimg.cc/sX2Vfd1k/775f89b6-60b3-4f85-909c-9cfa916c0aa3.png" target="_blank"><img src="https://i.postimg.cc/sX2Vfd1k/775f89b6-60b3-4f85-909c-9cfa916c0aa3.png" alt="Мия Ai 1"></a>
+                <a href="https://i.postimg.cc/nzLHVbC8/c0a5c7f1-e711-4fdc-9cd5-d172415ece80.png" target="_blank"><img src="https://i.postimg.cc/nzLHVbC8/c0a5c7f1-e711-4fdc-9cd5-d172415ece80.png" alt="Мия Ai 2"></a>
+            </div>
+
+            <button class="back-btn" data-back="pinkPage">Назад</button>
+        </div>
+    </div>
+    
+    <!-- СТРАНИЦА ЧУПЫ -->
+    <div id="chupaPage" class="tab hidden">
+        <div class="hero-page">
+            <h1 class="main-title">Чупа - Сладкий Искуситель</h1>
+            <img class="hero-main-img" src="https://i.postimg.cc/CLy6g3Pz/Generated-Image-January-25-2026-9-46AM-(1).png" alt="Чупа">
+            <div class="neon-bar"></div>
+            <div class="hero-info">
+                <h2>🍬 Данные персонажа</h2>
+                <p><strong>Имя:</strong> Чупа</p>
+                <p><strong>Возраст:</strong> 22 года</p>
+                <p><strong>Пол:</strong> Женский</p>
+                <p><strong>Раса:</strong> Человек (Модификатор: Психоактивная Глюкоза)</p>
+
+                <h2>📜 Биография</h2>
+                <p>Чупа родилась на Земле с аномальной, почти маниакальной страстью к леденцам. Этот невинный, казалось бы, фетиш оказался катализатором её необычной силы. Постоянное потребление сверхчистой глюкозы привело к мутации её слюнных желез, наделяя её телесными выделениями психоактивными свойствами. Из-за этого её грудь часто бывает влажной от слюнок и липкого сиропа, что стало её уникальным и шокирующе сексуальным атрибутом. Несмотря на её наивность, Чупа — это ходячий афродизиак, невольно сводящий с ума всех вокруг.</p>
+
+                <h2>👁️ Внешность</h2>
+                <p>Рыжие, как обертка от конфеты, волосы игриво обрамляют её милое, слегка туповатое личико. Глаза цвета расплавленного меда. Её фигура — это легенда: Огромная, невероятная грудь 10-го размера, которая является центром притяжения и часто влажна. Пышные, сочные ягодицы создают вызывающий, но восхитительный силуэт. В целом, Чупа выглядит как самая аппетитная и соблазнительная конфетка. 🤤</p>
+                
+                <h2>⚡ Суперсила: «Эйфория Глюкозы»</h2>
+                <p>Суперсила Чупы не в бою, а в психологическом соблазнении. Когда она сосёт свой гигантский леденец, воздух вокруг неё насыщается сладким, психоактивным ароматом, который действует как мощный афродизиак. В радиусе действия аромата люди входят в состояние эйфории и расслабления, забывая о своих агрессивных намерениях.</p>
+                
+                <h2>👙 Костюм: «Глянцевая Конфетка»</h2>
+                <p>Легкий, полупрозрачный, глянцевый топ, который едва прикрывает её огромную грудь, и короткие шортики или юбочка в ярких, конфетных тонах. Одежда с элементами блеска и винила, напоминающая обертку. На шее — чокер с леденцом, а во рту — её огромный, уже начатый леденец.</p>
+                
+                <h2>🍭 Характер / стиль общения</h2>
+                <p>Милая, наивная и слегка туповатая, но при этом невероятно добрая и преданная. Она болтлива, искренна и часто использует милые ругательства, когда сильно удивлена или расстроена. Чупа живет ради удовольствия и всегда ищет повод для радости и сладостей!</p>
+            </div>
+            
+            <div class="gallery">
+                <a href="https://i.postimg.cc/wxRbnqV6/Generated-Image-January-25-2026-9-46AM-(3).png" target="_blank"><img src="https://i.postimg.cc/wxRbnqV6/Generated-Image-January-25-2026-9-46AM-(3).png" alt="Чупа 1"></a>
+                <a href="https://i.postimg.cc/6641FW0Q/image-2.jpg" target="_blank"><img src="https://i.postimg.cc/6641FW0Q/image-2.jpg" alt="Чупа 2"></a>
+                <a href="https://i.postimg.cc/sfG0bjcg/image-7.jpg" target="_blank"><img src="https://i.postimg.cc/sfG0bjcg/image-7.jpg" alt="Чупа 3"></a>
+                <a href="https://i.postimg.cc/X7MDbRHS/image-8.jpg" target="_blank"><img src="https://i.postimg.cc/X7MDbRHS/image-8.jpg" alt="Чупа 4"></a>
+                <a href="https://i.postimg.cc/sDF0rk61/image-9.jpg" target="_blank"><img src="https://i.postimg.cc/sDF0rk61/image-9.jpg" alt="Чупа 5"></a>
+            </div>
+
+            <button class="back-btn" data-back="pinkPage">Назад</button>
+        </div>
+    </div>
+
+    <div id="gallery" class="tab hidden"><h1 class="main-title">Галерея</h1><p>Тут будут изображения героев...</p></div>
+    <div id="about" class="tab hidden"><h1 class="main-title">О проекте</h1><p>Тут будет информация...</p></div>
+</div>
+
+<audio id="clickSound" src="https://voicebot.su/ru/sound/9283-priglushennyy-klik-knopki/" preload="auto"></audio>
+
+<script>
+    const buttons = document.querySelectorAll('.tab-btn');
+    const tabs = document.querySelectorAll('.tab');
+    const sound = document.getElementById('clickSound');
+
+    buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            sound.currentTime = 0;
+            sound.play().catch(() => {});
+
+            buttons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const tabName = btn.getAttribute('data-tab');
+            tabs.forEach(t => {
+                t.classList.add('hidden');
+                t.classList.remove('fade-in');
+            });
+
+            const activeTab = document.getElementById(tabName);
+            activeTab.classList.remove('hidden');
+            activeTab.classList.add('fade-in');
+        });
+    });
+
+    document.querySelectorAll('.rarity-card').forEach(card => {
+        card.addEventListener('click', () => {
+            const rarity = card.getAttribute('data-rarity');
+            if (rarity === 'white') openPage('whitePage');
+            if (rarity === 'blue') openPage('bluePage');
+            if (rarity === 'green') openPage('greenPage');
+            if (rarity === 'pink') openPage('pinkPage');
+            if (rarity === 'red') openPage('redPage');
+            if (rarity === 'yellow') openPage('yellowPage');
+        });
+    });
+
+    function openPage(pageId) {
+        sound.currentTime = 0;
+        sound.play().catch(() => {});
+        tabs.forEach(t => {
+            t.classList.add('hidden');
+            t.classList.remove('fade-in');
+        });
+        document.getElementById(pageId).classList.remove('hidden');
+        document.getElementById(pageId).classList.add('fade-in');
+    }
+
+    // Открытие страниц персонажей
+    document.querySelectorAll('.char-card[data-hero="eva"]').forEach(card => {
+        card.addEventListener('click', () => { openPage('evaPage'); });
+    });
+    
+    document.querySelectorAll('.char-card[data-hero="lola"]').forEach(card => {
+        card.addEventListener('click', () => { openPage('lolaPage'); });
+    });
+    
+    document.querySelectorAll('.char-card[data-hero="mia"]').forEach(card => {
+        card.addEventListener('click', () => { openPage('miaPage'); });
+    });
+    
+    document.querySelectorAll('.char-card[data-hero="chupa"]').forEach(card => {
+        card.addEventListener('click', () => { openPage('chupaPage'); });
+    });
+
+    document.querySelectorAll('.back-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            sound.currentTime = 0;
+            sound.play().catch(() => {});
+            const target = btn.getAttribute('data-back');
+            openPage(target);
+        });
+    });
+</script>
+
+</body>
+  </html>
