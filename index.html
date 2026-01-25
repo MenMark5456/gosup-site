@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoSup - Главная</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="top-bar">
+    <div class="logo">GoSup</div>
+    <div class="menu">
+        <a href="index.html" class="active">Главная</a>
+    </div>
+</div>
+
+<div class="content fade-in">
+    <h1 class="main-title">GoSup - <span>Мир красочных героев!</span></h1>
+    
+    <h2 style="margin-top: 40px; margin-bottom: 20px;">Выберите Редкость</h2>
+    <div class="container-flex">
+        <!-- Белая -->
+        <a href="rarities/white.html" class="card">
+            <img src="https://i.postimg.cc/J7GFh6xS/1769262933046.png" alt="Белая">
+            <h3>Белая Редкость</h3>
+            <p>Кейс с героями слабого уровня.</p>
+        </a>
+        <!-- Голубая -->
+        <a href="rarities/blue.html" class="card">
+            <img src="https://i.postimg.cc/K8xS47RW/Golubaa-Redkost'.png" alt="Голубая">
+            <h3>Голубая Редкость</h3>
+            <p>Выше слабых героев, лишь пешки.</p>
+        </a>
+        <!-- Зеленая -->
+        <a href="rarities/green.html" class="card">
+            <img src="https://i.postimg.cc/cHVPWwpm/Zelenaa-Redkost'.png" alt="Зеленая">
+            <h3>Зеленая Редкость</h3>
+            <p>Средняя сила, на волшебство способны.</p>
+        </a>
+        <!-- Розовая -->
+        <a href="rarities/pink.html" class="card">
+            <img src="https://i.postimg.cc/x8vpS7G4/Rozovaa-Redkost'.png" alt="Розовая">
+            <h3>Розовая Редкость</h3>
+            <p>Удивительно уничтожают и поражают.</p>
+        </a>
+        <!-- Красная -->
+        <a href="rarities/red.html" class="card">
+            <img src="https://i.postimg.cc/FsxCWMHk/Krasnaa-Redkost'.png" alt="Красная">
+            <h3>Красная Редкость</h3>
+            <p>Могучие воины, трудно найти.</p>
+        </a>
+        <!-- Желтая -->
+        <a href="rarities/yellow.html" class="card">
+            <img src="https://i.postimg.cc/8zKKDLWv/Zeltaa-Redkost'.png" alt="Желтая">
+            <h3>Желтая Редкость</h3>
+            <p>Легендарные войска, красота их знамя.</p>
+        </a>
+    </div>
+</div>
+
+<audio id="clickSound" src="https://voicebot.su/ru/sound/9283-priglushennyy-klik-knopki/" preload="auto"></audio>
+<script>
+    const sound = document.getElementById('clickSound');
+    document.querySelectorAll('a').forEach(l => l.addEventListener('click', () => sound.play().catch(()=>{})));
+</script>
+</body>
+</html>
