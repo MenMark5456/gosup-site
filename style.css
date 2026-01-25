@@ -117,3 +117,13 @@
 </script>
 </body>
 </html>
+STYLE.CSS */
+.hidden {
+    display: none;
+}
+
+.rarity-title {
+    margin-top: 40px;
+    font-size: 22px;
+    text-shadow: 0 0 15px rgba(0,0,0,0.8);
+}
