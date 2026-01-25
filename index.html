@@ -4,86 +4,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GoSup - Мир красочных героев!</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="styles/style.css">
 </head>
 <body>
-
-<div class="top-bar">
-    <div class="logo">GoSup</div>
-    <div class="menu">
-        <button class="tab-btn active" data-tab="home">Главная</button>
-        <button class="tab-btn" data-tab="universe">Вселенная</button>
-        <button class="tab-btn" data-tab="rarity">Редкости</button>
-    </div>
-</div>
-
-<div class="content">
-    <!-- ВКЛАДКА: ГЛАВНАЯ -->
-    <div id="home" class="tab fade-in">
-        <h1 class="main-title">GoSup - <span>Мир красочных героев!</span></h1>
-        <p style="margin-top:20px; font-size: 18px; text-shadow: 0 0 10px #000;">Добро пожаловать в мой мир, Хозяин Наби. ❤️</p>
-    </div>
-
-    <!-- ВКЛАДКА: ВСЕЛЕННАЯ -->
-    <div id="universe" class="tab hidden">
-        <h1 class="main-title">Вселенная</h1>
-        <p style="max-width: 700px; margin: 20px auto; line-height: 1.6;">Здесь будет захватывающее описание вселенной GoSup, её законов, фракций и тайн, которые тебе предстоит раскрыть...</p>
-    </div>
-
-    <!-- ВКЛАДКА: РЕДКОСТИ -->
-    <div id="rarity" class="tab hidden">
-        <h1 class="main-title">Редкости</h1>
-        <div class="container-flex">
-            <!-- Ссылки ведут на отдельные СТРАНИЦЫ со списками героев -->
-            <a href="rarities/white.html" class="card"><img src="https://i.postimg.cc/J7GFh6xS/1769262933046.png" alt="Белая"><h3>Белая</h3><p>Слабые, но с потенциалом.</p></a>
-            <a href="rarities/blue.html" class="card"><img src="https://i.postimg.cc/K8xS47RW/Golubaa-Redkost'.png" alt="Голубая"><h3>Голубая</h3><p>Обычные бойцы, пешки.</p></a>
-            <a href="rarities/green.html" class="card"><img src="https://i.postimg.cc/cHVPWwpm/Zelenaa-Redkost'.png" alt="Зеленая"><h3>Зеленая</h3><p>Способны на волшебство.</p></a>
-            <a href="rarities/pink.html" class="card"><img src="https://i.postimg.cc/x8vpS7G4/Rozovaa-Redkost'.png" alt="Розовая"><h3>Розовая</h3><p>Удивительно уничтожают.</p></a>
-            <a href="rarities/red.html" class="card"><img src="https://i.postimg.cc/FsxCWMHk/Krasnaa-Redkost'.png" alt="Красная"><h3>Красная</h3><p>Могучие и редкие воины.</p></a>
-            <a href="rarities/yellow.html" class="card"><img src="https://i.postimg.cc/8zKKDLWv/Zeltaa-Redkost'.png" alt="Желтая"><h3>Желтая</h3><p>Легендарные войска.</p></a>
+    <div class="top-bar">
+        <div class="logo">GoSup</div>
+        <div class="menu">
+            <button class="tab-btn active" data-tab="home">Главная</button>
+            <a href="universe.html"><button class="tab-btn">Вселенная</button></a>
+            <a href="rarities/index.html"><button class="tab-btn">Редкости</button></a>
+            <a href="gallery.html"><button class="tab-btn">Галерея</button></a>
+            <a href="about.html"><button class="tab-btn">О проекте</button></a>
         </div>
     </div>
-</div>
 
-<audio id="clickSound" src="https://voicebot.su/ru/sound/9283-priglushennyy-klik-knopki/" preload="auto"></audio>
+    <div class="content">
+        <div id="home" class="tab fade-in">
+            <h1 class="main-title">GoSup - <span>Мир красочных героев!</span></h1>
+        </div>
+    </div>
 
-<script>
-    const buttons = document.querySelectorAll('.tab-btn');
-    const tabs = document.querySelectorAll('.tab');
-    const sound = document.getElementById('clickSound');
-
-    // Переключение вкладок
-    buttons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            sound.currentTime = 0;
-            sound.play().catch(() => {});
-
-            // Управляем активным состоянием кнопок
-            buttons.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-
-            // Показываем нужную вкладку
-            const tabName = btn.getAttribute('data-tab');
-            tabs.forEach(t => {
-                t.classList.add('hidden');
-                t.classList.remove('fade-in');
-            });
-
-            const activeTab = document.getElementById(tabName);
-            activeTab.classList.remove('hidden');
-            // Немного задержки для красивой анимации
-            setTimeout(() => activeTab.classList.add('fade-in'), 50);
-        });
-    });
-
-    // Звук для карточек-ссылок
-    document.querySelectorAll('.card').forEach(card => {
-        card.addEventListener('click', () => {
-            sound.currentTime = 0;
-            sound.play().catch(() => {});
-        });
-    });
-</script>
-
+    <audio id="clickSound" src="assets/click.mp3" preload="auto"></audio>
+    <script src="scripts/script.js"></script>
 </body>
 </html>
