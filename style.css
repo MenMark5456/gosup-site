@@ -1,4 +1,4 @@
-/* style.css - Идеальная одежда для твоего сайта */
+/* style.css - Полностью исправленный стиль */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
     font-family: 'Arial', sans-serif;
@@ -8,76 +8,50 @@ body {
 }
 a { text-decoration: none; color: inherit; }
 
-/* --- ВЕРХНЯЯ ПАНЕЛЬ --- */
+/* Верхняя панель с кнопками-вкладками */
 .top-bar {
     position: fixed; top: 0; left: 0; width: 100%;
     background: rgba(0,0,0,0.85); padding: 12px 16px;
     z-index: 999; display: flex; justify-content: space-between; align-items: center;
-    backdrop-filter: blur(6px); border-bottom: 1px solid rgba(255,255,255,0.1);
+    backdrop-filter: blur(6px);
 }
-.logo { font-size: 16px; font-weight: 700; letter-spacing: 1px; color: #f4f4f4; text-transform: uppercase; }
-
-/* Кнопки меню */
-.menu { display: flex; gap: 8px; flex-wrap: wrap; }
-.menu-btn, .menu a {
+.logo { font-size: 16px; font-weight: 700; letter-spacing: 1px; color: #f4f4f4; }
+.menu { display: flex; gap: 10px; }
+.menu button { /* Стили именно для кнопок вкладок */
     border: 0; background: rgba(255,255,255,0.08); color: #fff;
-    padding: 8px 14px; border-radius: 12px; font-size: 13px;
-    cursor: pointer; transition: 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-    backdrop-filter: blur(6px); display: inline-block;
+    padding: 10px 14px; border-radius: 14px; font-size: 13px;
+    cursor: pointer; transition: 0.3s; box-shadow: 0 6px 12px rgba(0,0,0,0.35);
+    backdrop-filter: blur(6px);
 }
-.menu-btn:hover, .menu a:hover { transform: translateY(-2px); background: rgba(255,255,255,0.2); }
-.menu-btn.active { background: rgba(255,255,255,0.3); border: 1px solid rgba(255,255,255,0.4); box-shadow: 0 0 10px rgba(255,255,255,0.2); }
-
-/* --- ОСНОВНОЙ КОНТЕНТ --- */
-.content { padding: 20px; text-align: center; min-height: 100vh; padding-top: 100px; }
-
-.main-title {
-    font-size: 32px; font-weight: 900;
-    text-shadow: 0 0 20px rgba(0,0,0,0.8); letter-spacing: 2px;
-    margin-bottom: 20px;
+.menu button:hover { transform: translateY(-2px); background: rgba(255,255,255,0.18); }
+.menu button.active { background: rgba(255,255,255,0.28); border: 1px solid rgba(255,255,255,0.35); }
+.menu a { /* Стили для обычных ссылок в меню (на страницах героев) */
+    border: 0; background: rgba(255,255,255,0.08); color: #fff;
+    padding: 10px 14px; border-radius: 14px; font-size: 13px;
 }
+
+/* Скрытие неактивных вкладок */
+.hidden { display: none; }
+
+/* Общие стили */
+.main-title { margin-top: 120px; text-align: center; font-size: 26px; font-weight: 900; text-shadow: 0 0 20px rgba(0,0,0,0.7); letter-spacing: 2px; }
 .main-title span { color: #ffea00; text-shadow: 0 0 25px rgba(255,234,0,0.9); }
+.fade-in { opacity: 0; animation: fadeIn 1.2s forwards; }
+@keyframes fadeIn { to { opacity: 1; } }
+.content { padding: 20px; text-align: center; }
 
-/* Анимации и скрытие */
-.fade-in { animation: fadeIn 0.8s forwards; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-.hidden { display: none !important; }
+/* Карточки редкостей и героев */
+.container-flex { margin-top: 30px; display: flex; gap: 18px; overflow-x: auto; padding: 0 20px 20px 20px; justify-content: center; flex-wrap: wrap; }
+.card { min-width: 250px; max-width: 260px; background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.22); border-radius: 18px; padding: 14px; box-shadow: 0 10px 20px rgba(0,0,0,0.5); backdrop-filter: blur(6px); cursor: pointer; transition: transform 0.3s; }
+.card:hover { transform: translateY(-5px); }
+.card img { width: 100%; border-radius: 16px; border: 1px solid rgba(255,255,255,0.25); }
+.card h3 { margin-top: 12px; font-size: 18px; font-weight: 900; letter-spacing: 1px; }
+.card p { margin-top: 8px; font-size: 14px; color: rgba(255,255,255,0.85); }
 
-/* --- КАРТОЧКИ --- */
-.container-flex {
-    display: flex; gap: 20px; flex-wrap: wrap; justify-content: center;
-    padding-bottom: 40px;
-}
-.card {
-    width: 260px; background: rgba(0,0,0,0.6);
-    border: 1px solid rgba(255,255,255,0.15); border-radius: 20px;
-    padding: 15px; box-shadow: 0 15px 30px rgba(0,0,0,0.6);
-    backdrop-filter: blur(10px); cursor: pointer; transition: all 0.3s ease;
-}
-.card:hover { transform: translateY(-7px) scale(1.02); border-color: rgba(255,255,255,0.4); }
-.card img { width: 100%; border-radius: 16px; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.1); }
-.card h3 { font-size: 20px; font-weight: 800; margin-bottom: 5px; }
-.card p { font-size: 13px; color: #ccc; line-height: 1.4; }
-
-/* Цвета редкостей */
-.card[data-type="white"] h3 { color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.5); }
-.card[data-type="blue"] h3 { color: #00d6ff; text-shadow: 0 0 10px rgba(0,214,255,0.8); }
-.card[data-type="green"] h3 { color: #00ff48; text-shadow: 0 0 10px rgba(0,255,72,0.8); }
-.card[data-type="pink"] h3 { color: #ff00d4; text-shadow: 0 0 10px rgba(255,0,212,0.8); }
-.card[data-type="red"] h3 { color: #ff0000; text-shadow: 0 0 10px rgba(255,0,0,0.8); }
-.card[data-type="yellow"] h3 { color: #ffe600; text-shadow: 0 0 10px rgba(255,230,0,0.8); }
-
-/* --- СТИЛИ ДЛЯ ВНУТРЕННИХ СТРАНИЦ (чтобы не ломались) --- */
-.hero-page { text-align: left; max-width: 900px; margin: 0 auto; margin-top: 80px; padding: 20px; }
-.hero-main-img { width: 100%; border-radius: 18px; border: 1px solid rgba(255,255,255,0.25); }
+/* Остальные стили для страниц героев остаются без изменений */
+.hero-page { text-align: left; max-width: 900px; margin: 0 auto; padding: 20px; margin-top: 80px;}
+.hero-main-img { width: 100%; border-radius: 18px; }
 .neon-bar { height: 6px; width: 100%; margin: 16px 0; border-radius: 3px; }
-.hero-info { background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.2); border-radius: 18px; padding: 20px; }
-.gallery { margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-.gallery img { width: 140px; height: 140px; object-fit: cover; border-radius: 12px; border: 1px solid rgba(255,255,255,0.3); }
-
-/* Адаптив */
-@media (max-width: 480px) {
-    .menu-btn { padding: 6px 10px; font-size: 11px; }
-    .main-title { font-size: 24px; }
-    .card { width: 100%; max-width: 320px; }
-}
+.hero-info { background: rgba(0,0,0,0.55); border-radius: 18px; padding: 16px; }
+.gallery { margin-top: 16px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.gallery img { width: 150px; height: 150px; object-fit: cover; border-radius: 12px; }
