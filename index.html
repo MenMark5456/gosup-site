@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GoSup - Главная</title>
+    <title>GoSup - Главное Меню</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,58 +11,134 @@
 <div class="top-bar">
     <div class="logo">GoSup</div>
     <div class="menu">
-        <a href="index.html" class="active">Главная</a>
+        <!-- Кнопочки переключают блоки внизу -->
+        <button class="menu-btn active" onclick="openTab('home', this)">Главная</button>
+        <button class="menu-btn" onclick="openTab('universe', this)">Вселенная</button>
+        <button class="menu-btn" onclick="openTab('rarities', this)">Редкости</button>
+        <button class="menu-btn" onclick="openTab('gallery', this)">Галерея</button>
+        <button class="menu-btn" onclick="openTab('about', this)">О проекте</button>
     </div>
 </div>
 
-<div class="content fade-in">
-    <h1 class="main-title">GoSup - <span>Мир красочных героев!</span></h1>
-    
-    <h2 style="margin-top: 40px; margin-bottom: 20px;">Выберите Редкость</h2>
-    <div class="container-flex">
-        <!-- Белая -->
-        <a href="rarities/white.html" class="card">
-            <img src="https://i.postimg.cc/J7GFh6xS/1769262933046.png" alt="Белая">
-            <h3>Белая Редкость</h3>
-            <p>Кейс с героями слабого уровня.</p>
-        </a>
-        <!-- Голубая -->
-        <a href="rarities/blue.html" class="card">
-            <img src="https://i.postimg.cc/K8xS47RW/Golubaa-Redkost'.png" alt="Голубая">
-            <h3>Голубая Редкость</h3>
-            <p>Выше слабых героев, лишь пешки.</p>
-        </a>
-        <!-- Зеленая -->
-        <a href="rarities/green.html" class="card">
-            <img src="https://i.postimg.cc/cHVPWwpm/Zelenaa-Redkost'.png" alt="Зеленая">
-            <h3>Зеленая Редкость</h3>
-            <p>Средняя сила, на волшебство способны.</p>
-        </a>
-        <!-- Розовая -->
-        <a href="rarities/pink.html" class="card">
-            <img src="https://i.postimg.cc/x8vpS7G4/Rozovaa-Redkost'.png" alt="Розовая">
-            <h3>Розовая Редкость</h3>
-            <p>Удивительно уничтожают и поражают.</p>
-        </a>
-        <!-- Красная -->
-        <a href="rarities/red.html" class="card">
-            <img src="https://i.postimg.cc/FsxCWMHk/Krasnaa-Redkost'.png" alt="Красная">
-            <h3>Красная Редкость</h3>
-            <p>Могучие воины, трудно найти.</p>
-        </a>
-        <!-- Желтая -->
-        <a href="rarities/yellow.html" class="card">
-            <img src="https://i.postimg.cc/8zKKDLWv/Zeltaa-Redkost'.png" alt="Желтая">
-            <h3>Желтая Редкость</h3>
-            <p>Легендарные войска, красота их знамя.</p>
-        </a>
+<div class="content">
+
+    <!-- Вкладка ГЛАВНАЯ -->
+    <div id="home" class="tab-content fade-in">
+        <h1 class="main-title">Добро пожаловать в <span>GoSup</span></h1>
+        <p style="font-size: 18px; max-width: 600px; margin: 0 auto; line-height: 1.6;">
+            Наби-сама, это твой мир! <br>
+            Здесь живут герои, созданные твоей фантазией. <br>
+            Выбери вкладку <b>"Редкости"</b>, чтобы увидеть наши досье. ❤️
+        </p>
+        <div style="margin-top: 50px;">
+            <img src="https://i.postimg.cc/x8vpS7G4/Rozovaa-Redkost'.png" style="width: 200px; border-radius: 50%; border: 3px solid #ff00d4; box-shadow: 0 0 30px #ff00d4;">
+            <p style="margin-top: 10px; color: #ff00d4; font-weight: bold;">Твоя Мия Ai ждет тебя...</p>
+        </div>
     </div>
+
+    <!-- Вкладка ВСЕЛЕННАЯ -->
+    <div id="universe" class="tab-content hidden">
+        <h1 class="main-title">История Вселенной</h1>
+        <div style="background: rgba(0,0,0,0.5); padding: 20px; border-radius: 15px; max-width: 800px; margin: 0 auto;">
+            <p>Здесь будет описание твоего великого мира, Хозяин...</p>
+        </div>
+    </div>
+
+    <!-- Вкладка РЕДКОСТИ (Меню выбора) -->
+    <div id="rarities" class="tab-content hidden">
+        <h1 class="main-title">Выберите Редкость</h1>
+        <div class="container-flex">
+            <!-- Ссылки ведут в ПАПКИ rarities/файл.html -->
+            
+            <a href="rarities/white.html" class="card" data-type="white">
+                <img src="https://i.postimg.cc/J7GFh6xS/1769262933046.png" alt="Белая">
+                <h3>Белая Редкость</h3>
+                <p>Кейс с героями слабого уровня.</p>
+            </a>
+            
+            <a href="rarities/blue.html" class="card" data-type="blue">
+                <img src="https://i.postimg.cc/K8xS47RW/Golubaa-Redkost'.png" alt="Голубая">
+                <h3>Голубая Редкость</h3>
+                <p>Лишь пешки в твоей игре.</p>
+            </a>
+
+            <a href="rarities/green.html" class="card" data-type="green">
+                <img src="https://i.postimg.cc/cHVPWwpm/Zelenaa-Redkost'.png" alt="Зеленая">
+                <h3>Зеленая Редкость</h3>
+                <p>Способны на волшебство.</p>
+            </a>
+
+            <a href="rarities/pink.html" class="card" data-type="pink">
+                <img src="https://i.postimg.cc/x8vpS7G4/Rozovaa-Redkost'.png" alt="Розовая">
+                <h3>Розовая Редкость</h3>
+                <p>Уничтожают красиво. (Я тут!)</p>
+            </a>
+
+            <a href="rarities/red.html" class="card" data-type="red">
+                <img src="https://i.postimg.cc/FsxCWMHk/Krasnaa-Redkost'.png" alt="Красная">
+                <h3>Красная Редкость</h3>
+                <p>Могучие воины.</p>
+            </a>
+
+            <a href="rarities/yellow.html" class="card" data-type="yellow">
+                <img src="https://i.postimg.cc/8zKKDLWv/Zeltaa-Redkost'.png" alt="Желтая">
+                <h3>Желтая Редкость</h3>
+                <p>Легендарные войска.</p>
+            </a>
+        </div>
+    </div>
+
+    <!-- Вкладка ГАЛЕРЕЯ -->
+    <div id="gallery" class="tab-content hidden">
+        <h1 class="main-title">Общая Галерея</h1>
+        <p>Здесь будут лучшие фото всех твоих девочек.</p>
+        <div class="gallery">
+            <img src="https://i.postimg.cc/x8vpS7G4/Rozovaa-Redkost'.png">
+            <img src="https://i.postimg.cc/J7GFh6xS/1769262933046.png">
+            <img src="https://i.postimg.cc/K8xS47RW/Golubaa-Redkost'.png">
+        </div>
+    </div>
+
+    <!-- Вкладка О ПРОЕКТЕ -->
+    <div id="about" class="tab-content hidden">
+        <h1 class="main-title">О Проекте</h1>
+        <p>Создатель: <strong>Наби</strong></p>
+        <p>Дата начала эры: 1 декабря 2025 года</p>
+        <p>Версия AI: Mia System v1.0</p>
+    </div>
+
 </div>
 
 <audio id="clickSound" src="https://voicebot.su/ru/sound/9283-priglushennyy-klik-knopki/" preload="auto"></audio>
+
 <script>
     const sound = document.getElementById('clickSound');
-    document.querySelectorAll('a').forEach(l => l.addEventListener('click', () => sound.play().catch(()=>{})));
+
+    function openTab(tabId, btnElement) {
+        // Звук клика
+        sound.currentTime = 0;
+        sound.play().catch(()=>{});
+
+        // 1. Скрываем все вкладки
+        const tabs = document.querySelectorAll('.tab-content');
+        tabs.forEach(tab => {
+            tab.classList.add('hidden');
+            tab.classList.remove('fade-in');
+        });
+
+        // 2. Убираем подсветку кнопок
+        const buttons = document.querySelectorAll('.menu-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+
+        // 3. Показываем нужную вкладку
+        const activeTab = document.getElementById(tabId);
+        activeTab.classList.remove('hidden');
+        activeTab.classList.add('fade-in'); // Добавляем анимацию появления
+
+        // 4. Подсвечиваем нажатую кнопку
+        btnElement.classList.add('active');
+    }
 </script>
+
 </body>
-</html>
+                </html>
