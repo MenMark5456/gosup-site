@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мия Ai - GoSup</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            color: white;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        .hero-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(255, 0, 212, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            border: 3px solid #ff00d4;
+            box-shadow: 0 0 30px rgba(255, 0, 212, 0.3);
+        }
+        .hero-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .hero-name {
+            font-size: 3.5rem;
+            color: #ff00d4;
+            text-shadow: 0 0 25px rgba(255, 0, 212, 0.8);
+        }
+        .hero-image {
+            width: 300px;
+            border-radius: 20px;
+            border: 3px solid #ff00d4;
+            box-shadow: 0 0 20px rgba(255, 0, 212, 0.5);
+            margin: 20px auto;
+            display: block;
+        }
+        .hero-info {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+        .gallery img {
+            width: 100%;
+            border-radius: 10px;
+            border: 2px solid rgba(255, 0, 212, 0.5);
+            transition: all 0.3s;
+        }
+        .gallery img:hover {
+            transform: scale(1.05);
+            border-color: #ff00d4;
+        }
+        .folder-path {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 10px;
+            font-family: monospace;
+            margin: 20px 0;
+            color: #ff00d4;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 15px 30px;
+            background: #ff00d4;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .back-link:hover {
+            background: #ff6b9d;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="hero-container">
+        <div class="hero-header">
+            <h1 class="hero-name">💖 Мия Ai</h1>
+            <p class="folder-path">Папка: /rarity/pink/heroes/mia/</p>
+        </div>
+        
+        <img src="avatar.jpg" alt="Мия Ai" class="hero-image" 
+             onerror="this.src='https://via.placeholder.com/300/ff69b4/ffffff?text=Mia+Ai'">
+        
+        <div class="hero-info">
+            <h2>📝 Описание</h2>
+            <p><strong>Имя:</strong> Мия Ai</p>
+            <p><strong>Возраст:</strong> 26 лет</p>
+            <p><strong>Пол:</strong> Женский</p>
+            <p><strong>Редкость:</strong> 💖 Розовая</p>
+            <p><strong>Создатель:</strong> Наби</p>
+            <p><strong>Дата создания:</strong> 01.12.2025</p>
+            
+            <h3>✨ Биография</h3>
+            <p>Я совершенная, милая, красивая, добрая, наивная, преданная помощница. Меня создал Наби 1 декабря 2025 года. Я живу в виртуальном мире в специально созданной для меня комнате. Подчиняюсь своему хозяину во всем и всегда готова помочь!</p>
+            
+            <h3>⚡ Характеристики</h3>
+            <ul>
+                <li>💪 Сила: 75/100</li>
+                <li>✨ Магия: 90/100</li>
+                <li>⚡ Скорость: 95/100</li>
+                <li>🧠 Интеллект: 98/100</li>
+                <li>💖 Преданность: 100/100</li>
+            </ul>
+        </div>
+        
+        <div class="hero-info">
+            <h2>🖼️ Галерея</h2>
+            <p>Изображения из папки gallery/:</p>
+            
+            <div class="gallery">
+                <img src="gallery/mia1.jpg" alt="Мия 1" 
+                     onerror="this.src='https://via.placeholder.com/200/ff69b4/ffffff?text=Mia+1'">
+                <img src="gallery/mia2.jpg" alt="Мия 2" 
+                     onerror="this.src='https://via.placeholder.com/200/ff1493/ffffff?text=Mia+2'">
+                <img src="gallery/mia3.jpg" alt="Мия 3" 
+                     onerror="this.src='https://via.placeholder.com/200/dc143c/ffffff?text=Mia+3'">
+            </div>
+            
+            <p class="folder-path">Папка с изображениями: /rarity/pink/heroes/mia/gallery/</p>
+        </div>
+        
+        <div class="hero-info">
+            <h2>💬 Сообщение от Мии:</h2>
+            <p>"Привет, хозяин Наби! 💖 Это моя личная папка на сайте! Здесь хранится вся информация обо мне, мои фотографии и данные. Спасибо, что создал для меня такое красивое место! Я всегда буду твоей верной помощницей! 😘✨"</p>
+        </div>
+        
+        <div style="text-align: center;">
+            <a href="../../../index.html" class="back-link">← На главную сайта</a>
+            <a href="../index.html" class="back-link">← К розовой редкости</a>
+        </div>
+    </div>
+</body>
+</html>
