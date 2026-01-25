@@ -1,328 +1,460 @@
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-    font-family: 'Arial', sans-serif;
-    background: url('https://i.postimg.cc/WzskFkVG/Karla.png') center/cover fixed no-repeat;
-    color: #fff;
-    overflow-x: hidden;
+* { 
+    box-sizing: border-box; 
+    margin: 0; 
+    padding: 0; 
 }
 
+body {
+    font-family: 'Arial', sans-serif;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    background-attachment: fixed;
+    color: #fff;
+    overflow-x: hidden;
+    min-height: 100vh;
+}
+
+/* Верхняя панель */
 .top-bar {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
-    background: rgba(0,0,0,0.85);
-    padding: 12px 16px;
-    z-index: 999;
+    background: rgba(0,0,0,0.95);
+    padding: 15px 20px;
+    z-index: 1000;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    backdrop-filter: blur(6px);
+    backdrop-filter: blur(10px);
+    border-bottom: 2px solid rgba(255, 0, 212, 0.3);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.5);
 }
 
 .logo {
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    color: #f4f4f4;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #ff00d4;
+    text-shadow: 0 0 10px rgba(255, 0, 212, 0.7);
+    cursor: pointer;
+    transition: all 0.3s;
+    padding: 5px 15px;
+    border-radius: 10px;
+    background: rgba(255, 0, 212, 0.1);
+}
+
+.logo:hover {
+    transform: scale(1.05);
+    text-shadow: 0 0 20px rgba(255, 0, 212, 1);
 }
 
 .menu {
     display: flex;
-    gap: 10px;
+    gap: 15px;
 }
 
 .menu button {
     border: 0;
-    background: rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.1);
     color: #fff;
-    padding: 10px 14px;
-    border-radius: 14px;
-    font-size: 13px;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
     cursor: pointer;
-    transition: 0.3s;
-    box-shadow: 0 6px 12px rgba(0,0,0,0.35);
-    backdrop-filter: blur(6px);
+    transition: all 0.3s;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .menu button:hover {
-    transform: translateY(-2px);
-    background: rgba(255,255,255,0.18);
+    transform: translateY(-3px);
+    background: rgba(255,255,255,0.2);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.4);
 }
 
 .menu button.active {
-    background: rgba(255,255,255,0.28);
-    border: 1px solid rgba(255,255,255,0.35);
+    background: linear-gradient(135deg, #ff00d4, #ff6b9d);
+    color: white;
+    border: 2px solid rgba(255,255,255,0.3);
+    box-shadow: 0 0 15px rgba(255, 0, 212, 0.5);
+}
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.8);
+}
+
+.user-name {
+    color: #ff00d4;
+    font-weight: bold;
+}
+
+/* Основной контент */
+.content {
+    margin-top: 100px;
+    padding: 20px;
+    max-width: 1400px;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 .main-title {
-    margin-top: 120px;
+    margin-top: 40px;
     text-align: center;
-    font-size: 26px;
+    font-size: 3rem;
     font-weight: 900;
-    text-shadow: 0 0 20px rgba(0,0,0,0.7);
-    letter-spacing: 2px;
+    text-shadow: 0 0 30px rgba(0,0,0,0.8);
+    letter-spacing: 3px;
+    background: linear-gradient(45deg, #ff00d4, #00d6ff, #ffea00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 20px;
 }
 
-.main-title span {
-    color: #ffea00;
-    text-shadow: 0 0 25px rgba(255,234,0,0.9);
+.subtitle {
+    text-align: center;
+    font-size: 1.2rem;
+    color: rgba(255,255,255,0.8);
+    margin-bottom: 40px;
 }
 
+/* Карточки редкостей */
+.rarity-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    margin-top: 40px;
+    padding: 20px;
+}
+
+.rarity-card {
+    background: rgba(0,0,0,0.7);
+    border-radius: 20px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.4s;
+    border: 2px solid rgba(255,255,255,0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+.rarity-card:hover {
+    transform: translateY(-10px) scale(1.03);
+    border-color: rgba(255, 0, 212, 0.5);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.6), 0 0 20px rgba(255, 0, 212, 0.3);
+}
+
+.rarity-icon {
+    font-size: 2rem;
+    margin-bottom: 10px;
+}
+
+.rarity-card img {
+    width: 100%;
+    border-radius: 15px;
+    border: 2px solid rgba(255,255,255,0.2);
+    margin-bottom: 15px;
+}
+
+.rarity-card h3 {
+    font-size: 1.5rem;
+    margin-bottom: 10px;
+    color: white;
+}
+
+.rarity-card p {
+    color: rgba(255,255,255,0.8);
+    margin-bottom: 15px;
+    font-size: 0.9rem;
+}
+
+.rarity-count {
+    display: inline-block;
+    background: rgba(255, 0, 212, 0.2);
+    color: #ff00d4;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.view-btn {
+    width: 100%;
+    padding: 12px;
+    background: rgba(255, 0, 212, 0.3);
+    border: 2px solid #ff00d4;
+    color: white;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s;
+}
+
+.view-btn:hover {
+    background: rgba(255, 0, 212, 0.5);
+    transform: scale(1.05);
+}
+
+/* Карточки героев */
+.char-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 30px;
+    margin-top: 40px;
+    padding: 20px;
+}
+
+.char-card {
+    background: rgba(0,0,0,0.7);
+    border-radius: 20px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.4s;
+    border: 2px solid rgba(255,255,255,0.1);
+    position: relative;
+}
+
+.char-card:hover {
+    transform: translateY(-10px);
+    border-color: rgba(255, 0, 212, 0.5);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.6);
+}
+
+.hero-rarity {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    padding: 5px 12px;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    background: rgba(0,0,0,0.8);
+}
+
+.hero-rarity.white { color: white; border: 1px solid white; }
+.hero-rarity.blue { color: #00d6ff; border: 1px solid #00d6ff; }
+.hero-rarity.pink { color: #ff00d4; border: 1px solid #ff00d4; }
+
+.char-card img {
+    width: 100%;
+    border-radius: 15px;
+    border: 2px solid rgba(255,255,255,0.2);
+    margin-bottom: 15px;
+}
+
+.char-card h3 {
+    font-size: 1.8rem;
+    margin-bottom: 10px;
+    color: white;
+}
+
+.char-card p {
+    color: rgba(255,255,255,0.8);
+    margin-bottom: 15px;
+    min-height: 60px;
+}
+
+.hero-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    padding: 10px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+}
+
+.hero-info span {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.9);
+}
+
+.hero-btn {
+    width: 100%;
+    padding: 12px;
+    background: rgba(0, 214, 255, 0.3);
+    border: 2px solid #00d6ff;
+    color: white;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s;
+}
+
+.hero-btn.special {
+    background: rgba(255, 0, 212, 0.3);
+    border-color: #ff00d4;
+}
+
+.hero-btn:hover {
+    background: rgba(0, 214, 255, 0.5);
+    transform: scale(1.05);
+}
+
+.hero-btn.special:hover {
+    background: rgba(255, 0, 212, 0.5);
+}
+
+/* Кнопки возврата */
+.back-btn {
+    display: block;
+    margin: 40px auto;
+    padding: 15px 30px;
+    background: linear-gradient(135deg, #ff00d4, #ff6b9d);
+    border: none;
+    color: white;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 8px 16px rgba(255, 0, 212, 0.3);
+}
+
+.back-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgba(255, 0, 212, 0.5);
+}
+
+/* Приветственное сообщение */
+.welcome-message {
+    background: rgba(0,0,0,0.6);
+    border-radius: 25px;
+    padding: 30px;
+    margin-top: 40px;
+    position: relative;
+    overflow: hidden;
+    border: 2px solid rgba(255, 0, 212, 0.3);
+}
+
+.welcome-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.2;
+    z-index: -1;
+}
+
+.welcome-text {
+    position: relative;
+    z-index: 2;
+}
+
+.welcome-text h2 {
+    color: #ff00d4;
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    text-shadow: 0 0 15px rgba(255, 0, 212, 0.7);
+}
+
+.quick-stats {
+    display: flex;
+    justify-content: space-around;
+    margin: 30px 0;
+}
+
+.stat-card {
+    background: rgba(255, 0, 212, 0.15);
+    padding: 20px;
+    border-radius: 15px;
+    text-align: center;
+    min-width: 150px;
+    border: 1px solid rgba(255, 0, 212, 0.3);
+}
+
+.stat-number {
+    display: block;
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #ff00d4;
+    margin-top: 10px;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-top: 30px;
+}
+
+.action-btn {
+    padding: 15px 25px;
+    background: rgba(0, 214, 255, 0.3);
+    border: 2px solid #00d6ff;
+    color: white;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s;
+}
+
+.action-btn:hover {
+    background: rgba(0, 214, 255, 0.5);
+    transform: translateY(-3px);
+}
+
+/* Анимации */
 .fade-in {
     opacity: 0;
-    animation: fadeIn 1.2s forwards;
+    animation: fadeIn 0.8s forwards;
 }
 
 @keyframes fadeIn {
     to { opacity: 1; }
 }
 
-.content {
-    padding: 20px;
-    text-align: center;
-}
-
 .hidden {
     display: none;
 }
 
-/* Секция редкостей */
-.rarity-container {
-    margin-top: 30px;
-    display: flex;
-    gap: 18px;
-    overflow-x: auto;
-    padding-bottom: 20px;
-    scroll-snap-type: x mandatory;
-}
-
-.rarity-card {
-    min-width: 250px;
-    background: rgba(0,0,0,0.55);
-    border: 1px solid rgba(255,255,255,0.22);
-    border-radius: 18px;
-    padding: 14px;
-    scroll-snap-align: start;
-    box-shadow: 0 10px 20px rgba(0,0,0,0.5);
-    backdrop-filter: blur(6px);
-    cursor: pointer;
-}
-
-.rarity-card img {
-    width: 100%;
-    border-radius: 16px;
-    border: 1px solid rgba(255,255,255,0.25);
-}
-
-.rarity-card h3 {
-    margin-top: 12px;
-    font-size: 18px;
-    font-weight: 900;
-    letter-spacing: 1px;
-}
-
-.rarity-card p {
-    margin-top: 8px;
-    font-size: 14px;
-    color: rgba(255,255,255,0.85);
-}
-
-/* Стиль карточек персонажей */
-.char-container {
-    margin-top: 30px;
-    display: flex;
-    gap: 18px;
-    overflow-x: auto;
-    padding: 0 20px 20px 20px;
-    scroll-snap-type: x mandatory;
-    justify-content: flex-start;
-}
-
-.char-card {
-    flex-shrink: 0;
-    width: 260px;
-    background: rgba(0,0,0,0.55);
-    border: 1px solid rgba(255,255,255,0.22);
-    border-radius: 18px;
-    padding: 14px;
-    scroll-snap-align: start;
-    box-shadow: 0 10px 20px rgba(0,0,0,0.5);
-    backdrop-filter: blur(6px);
-    cursor: pointer;
-    transition: transform 0.3s;
-}
-.char-card:hover {
-    transform: translateY(-5px);
-}
-
-.char-card img {
-    width: 100%;
-    border-radius: 16px;
-    border: 1px solid rgba(255,255,255,0.25);
-}
-
-.char-card[data-hero="eva"] img {
-    box-shadow: 0 0 15px rgba(167,216,255,0.8);
-    border-color: rgba(167,216,255,0.8);
-}
-
-.char-card h3 {
-    margin-top: 12px;
-    font-size: 20px;
-    font-weight: 900;
-    letter-spacing: 1px;
-}
-
-.char-card[data-hero="eva"] h3 {
-    color: #a7d8ff;
-    text-shadow: 0 0 12px rgba(167,216,255,0.9);
-}
-
-.char-card[data-hero="lola"] h3 {
-    color: #00d6ff;
-    text-shadow: 0 0 12px rgba(0,214,255,0.9);
-}
-
-.char-card[data-hero="mia"] h3, .char-card[data-hero="chupa"] h3 {
-    color: #ff00d4;
-    text-shadow: 0 0 12px rgba(255,0,212,0.9);
-}
-
-.back-btn {
-    margin-top: 20px;
-    border: 0;
-    background: rgba(255,255,255,0.12);
-    color: #fff;
-    padding: 10px 16px;
-    border-radius: 14px;
-    cursor: pointer;
-    box-shadow: 0 8px 16px rgba(0,0,0,0.4);
-}
-
-/* Страница персонажа */
-.hero-page {
-    text-align: left;
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 20px;
-}
-
-.hero-main-img {
-    width: 100%;
-    border-radius: 18px;
-    border: 1px solid rgba(255,255,255,0.25);
-    box-shadow: 0 12px 24px rgba(0,0,0,0.5);
-}
-
-.neon-bar {
-    height: 6px;
-    width: 100%;
-    margin: 16px 0;
-}
-
-.hero-info {
-    background: rgba(0,0,0,0.55);
-    border: 1px solid rgba(255,255,255,0.2);
-    border-radius: 18px;
-    padding: 16px;
-    box-shadow: 0 12px 24px rgba(0,0,0,0.5);
-}
-
-.hero-info h2 {
-    margin-bottom: 12px;
-}
-
-.hero-info p {
-    margin-bottom: 8px;
-    line-height: 1.6;
-    color: rgba(255,255,255,0.9);
-}
-
-.hero-info strong {
-    color: #fff;
-}
-
-/* Стили для страниц героев по редкостям */
-.hero-page[data-rarity="white"] .neon-bar {
-    background: linear-gradient(90deg, rgba(167,216,255,0.0), rgba(167,216,255,1), rgba(167,216,255,0.0));
-    box-shadow: 0 0 16px rgba(167,216,255,0.9);
-}
-.hero-page[data-rarity="white"] .hero-info h2 {
-    color: #a7d8ff;
-    text-shadow: 0 0 12px rgba(167,216,255,0.9);
-}
-.hero-page[data-rarity="white"] .gallery a img:hover {
-    border-color: #a7d8ff;
-}
-
-.hero-page[data-rarity="blue"] .neon-bar {
-    background: linear-gradient(90deg, rgba(0,214,255,0.0), rgba(0,214,255,1), rgba(0,214,255,0.0));
-    box-shadow: 0 0 16px rgba(0,214,255,0.9);
-}
-.hero-page[data-rarity="blue"] .hero-info h2 {
-    color: #00d6ff;
-    text-shadow: 0 0 12px rgba(0,214,255,0.9);
-}
-.hero-page[data-rarity="blue"] .gallery a img:hover {
-    border-color: #00d6ff;
-}
-
-.hero-page[data-rarity="pink"] .neon-bar {
-    background: linear-gradient(90deg, rgba(255,0,212,0.0), rgba(255,0,212,1), rgba(255,0,212,0.0));
-    box-shadow: 0 0 16px rgba(255,0,212,0.9);
-}
-.hero-page[data-rarity="pink"] .hero-info h2 {
-    color: #ff00d4;
-    text-shadow: 0 0 12px rgba(255,0,212,0.9);
-}
-.hero-page[data-rarity="pink"] .gallery a img:hover {
-    border-color: #ff00d4;
-}
-
-/* Добавьте стили для green, red, yellow по аналогии, если нужны уникальные цвета */
-.hero-page[data-rarity="green"] .neon-bar { background: linear-gradient(90deg, rgba(0,255,0,0.0), rgba(0,255,0,1), rgba(0,255,0,0.0)); box-shadow: 0 0 16px rgba(0,255,0,0.9); }
-.hero-page[data-rarity="green"] .hero-info h2 { color: #00ff00; text-shadow: 0 0 12px rgba(0,255,0,0.9); }
-.hero-page[data-rarity="green"] .gallery a img:hover { border-color: #00ff00; }
-
-.hero-page[data-rarity="red"] .neon-bar { background: linear-gradient(90deg, rgba(255,0,0,0.0), rgba(255,0,0,1), rgba(255,0,0,0.0)); box-shadow: 0 0 16px rgba(255,0,0,0.9); }
-.hero-page[data-rarity="red"] .hero-info h2 { color: #ff0000; text-shadow: 0 0 12px rgba(255,0,0,0.9); }
-.hero-page[data-rarity="red"] .gallery a img:hover { border-color: #ff0000; }
-
-.hero-page[data-rarity="yellow"] .neon-bar { background: linear-gradient(90deg, rgba(255,255,0,0.0), rgba(255,255,0,1), rgba(255,255,0,0.0)); box-shadow: 0 0 16px rgba(255,255,0,0.9); }
-.hero-page[data-rarity="yellow"] .hero-info h2 { color: #ffff00; text-shadow: 0 0 12px rgba(255,255,0,0.9); }
-.hero-page[data-rarity="yellow"] .gallery a img:hover { border-color: #ffff00; }
-
-.gallery {
-    margin-top: 16px;
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    justify-content: center;
-}
-
-.gallery a img {
-    width: 150px;
-    height: 150px;
-    object-fit: cover;
-    border-radius: 12px;
-    border: 1px solid rgba(255,255,255,0.25);
-    box-shadow: 0 10px 20px rgba(0,0,0,0.5);
-    transition: 0.3s;
-}
-
-@media (max-width: 480px) {
-    .main-title { font-size: 22px; }
-    .menu button { padding: 9px 10px; font-size: 12px; }
-    .rarity-card, .char-card { width: 220px; }
-    .gallery a img { width: 120px; height: 120px; }
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-    font-family: 'Arial', sans-serif;
-    background: #000 url('https://i.postimg.cc/WzskFkVG/Karla.png') center/cover fixed no-repeat; /* Fallback чёрный */
-    color: #fff;
-    overflow-x: hidden;
-}
-
-/* Всё остальное CSS без изменений, копируй весь из предыдущего моего ответа */
+/* Адаптивность */
+@media (max-width: 768px) {
+    .main-title {
+        font-size: 2rem;
+    }
+    
+    .menu {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .menu button {
+        padding: 10px 15px;
+        font-size: 13px;
+    }
+    
+    .rarity-container,
+    .char-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .quick-stats {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+    }
+    
+    .top-bar {
+        flex-direction: column;
+        gap: 15px;
+        padding: 15px;
+    }
+    
+    .user-info {
+        align-items: center;
+    }
+    }
