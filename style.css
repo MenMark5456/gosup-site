@@ -317,3 +317,12 @@ body {
     .rarity-card, .char-card { width: 220px; }
     .gallery a img { width: 120px; height: 120px; }
 }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: 'Arial', sans-serif;
+    background: #000 url('https://i.postimg.cc/WzskFkVG/Karla.png') center/cover fixed no-repeat; /* Fallback чёрный */
+    color: #fff;
+    overflow-x: hidden;
+}
+
+/* Всё остальное CSS без изменений, копируй весь из предыдущего моего ответа */
