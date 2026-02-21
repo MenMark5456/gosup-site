@@ -1,613 +1,695 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GoSup - Мир красочных героев!</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тарона — Симулятор жизни</title>
+  <style>
+    :root {
+      --panel-bg: rgba(15, 25, 43, 0.82);
+      --panel-border: rgba(255, 255, 255, 0.2);
+      --text-main: #eef4ff;
+      --accent: #79d2ff;
+      --ok: #8df0a7;
+      --warn: #ffd27a;
+    }
 
-<style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; }
     body {
-        font-family: 'Arial', sans-serif;
-        background: url('https://i.postimg.cc/WzskFkVG/Karla.png') center/cover fixed no-repeat;
-        color: #fff;
-        overflow-x: hidden;
+      margin: 0;
+      font-family: Inter, Segoe UI, Arial, sans-serif;
+      color: var(--text-main);
+      overflow: hidden;
+      background: linear-gradient(#7dbcf4, #d8efff);
     }
 
-    .top-bar {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        background: rgba(0,0,0,0.85);
-        padding: 12px 16px;
-        z-index: 999;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        backdrop-filter: blur(6px);
+    #skyOverlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      transition: background 2s linear;
+      z-index: 0;
     }
 
-    .logo {
-        font-size: 16px;
-        font-weight: 700;
-        letter-spacing: 1px;
-        color: #f4f4f4;
+    #app {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
     }
 
-    .menu {
-        display: flex;
-        gap: 10px;
+    #mapCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      background: #7ecb6f;
+    }
+    #mapCanvas:active { cursor: grabbing; }
+
+    .panel {
+      position: fixed;
+      left: 16px;
+      top: 16px;
+      width: min(360px, calc(100vw - 32px));
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      padding: 12px;
+      z-index: 3;
     }
 
-    .menu button {
-        border: 0;
-        background: rgba(255,255,255,0.08);
-        color: #fff;
-        padding: 10px 14px;
-        border-radius: 14px;
-        font-size: 13px;
-        cursor: pointer;
-        transition: 0.3s;
-        box-shadow: 0 6px 12px rgba(0,0,0,0.35);
-        backdrop-filter: blur(6px);
+    h1, h2, h3, p { margin: 0; }
+    .city { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+    .meta { font-size: 13px; opacity: 0.9; }
+    .divider { height: 1px; background: rgba(255,255,255,0.15); margin: 10px 0; }
+    .chip {
+      display: inline-block;
+      margin: 2px 4px 2px 0;
+      border-radius: 999px;
+      padding: 3px 8px;
+      background: rgba(255,255,255,0.1);
+      font-size: 12px;
     }
 
-    .menu button:hover {
-        transform: translateY(-2px);
-        background: rgba(255,255,255,0.18);
+    .controls {
+      position: fixed;
+      right: 16px;
+      top: 16px;
+      width: min(360px, calc(100vw - 32px));
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 12px;
+      z-index: 3;
     }
 
-    .menu button.active {
-        background: rgba(255,255,255,0.28);
-        border: 1px solid rgba(255,255,255,0.35);
+    input, select, button, textarea {
+      width: 100%;
+      margin-top: 6px;
+      margin-bottom: 8px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff;
+      border-radius: 10px;
+      padding: 8px;
+      font: inherit;
+    }
+    button { cursor: pointer; }
+
+    .character-tags {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
     }
 
-    .main-title {
-        margin-top: 120px;
-        text-align: center;
-        font-size: 26px;
-        font-weight: 900;
-        text-shadow: 0 0 20px rgba(0,0,0,0.7);
-        letter-spacing: 2px;
+    .tag {
+      position: absolute;
+      transform: translate(-50%, -140%);
+      background: rgba(5, 15, 30, 0.85);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px;
+      padding: 4px 8px;
+      font-size: 12px;
+      white-space: nowrap;
+      pointer-events: auto;
+      cursor: pointer;
     }
 
-    .main-title span {
-        color: #ffea00;
-        text-shadow: 0 0 25px rgba(255,234,0,0.9);
+    .dialog-bubble {
+      position: absolute;
+      transform: translate(-50%, -220%);
+      background: rgba(255,255,255,0.95);
+      color: #15314d;
+      border-radius: 12px;
+      padding: 6px 8px;
+      max-width: 220px;
+      font-size: 12px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.25);
+      pointer-events: none;
     }
 
-    .fade-in {
-        opacity: 0;
-        animation: fadeIn 1.2s forwards;
+    .window {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      width: min(440px, calc(100vw - 32px));
+      max-height: 34vh;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 12px;
+      z-index: 3;
+      overflow: auto;
     }
 
-    @keyframes fadeIn {
-        to { opacity: 1; }
+    #profileCard {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      width: min(420px, calc(100vw - 32px));
+      max-height: 52vh;
+      overflow: auto;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 12px;
+      z-index: 5;
+      display: none;
     }
 
-    .content {
-        padding: 20px;
-        text-align: center;
+    .mood {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 12px;
     }
 
-    .hidden {
-        display: none;
+    .deleteBtn {
+      position: fixed;
+      z-index: 6;
+      width: auto;
+      display: none;
+      padding: 6px 10px;
+      background: #d64545;
+      border-color: rgba(255,255,255,0.35);
     }
-
-    /* Секция редкостей */
-    .rarity-container {
-        margin-top: 30px;
-        display: flex;
-        gap: 18px;
-        overflow-x: auto;
-        padding-bottom: 20px;
-        scroll-snap-type: x mandatory;
-    }
-
-    .rarity-card {
-        min-width: 250px;
-        background: rgba(0,0,0,0.55);
-        border: 1px solid rgba(255,255,255,0.22);
-        border-radius: 18px;
-        padding: 14px;
-        scroll-snap-align: start;
-        box-shadow: 0 10px 20px rgba(0,0,0,0.5);
-        backdrop-filter: blur(6px);
-        cursor: pointer;
-    }
-
-    .rarity-card img {
-        width: 100%;
-        border-radius: 16px;
-        border: 1px solid rgba(255,255,255,0.25);
-    }
-
-    .rarity-card h3 {
-        margin-top: 12px;
-        font-size: 18px;
-        font-weight: 900;
-        letter-spacing: 1px;
-    }
-
-    .rarity-card p {
-        margin-top: 8px;
-        font-size: 14px;
-        color: rgba(255,255,255,0.85);
-    }
-
-    /* Стиль карточек персонажей */
-    .char-container {
-        margin-top: 30px;
-        display: flex;
-        gap: 18px;
-        overflow-x: auto;
-        padding: 0 20px 20px 20px;
-        scroll-snap-type: x mandatory;
-        justify-content: flex-start; /* Изменено для корректной прокрутки */
-    }
-
-    .char-card {
-        flex-shrink: 0; /* Чтобы карточки не сжимались */
-        width: 260px; /* Фиксированная ширина */
-        background: rgba(0,0,0,0.55);
-        border: 1px solid rgba(255,255,255,0.22);
-        border-radius: 18px;
-        padding: 14px;
-        scroll-snap-align: start;
-        box-shadow: 0 10px 20px rgba(0,0,0,0.5);
-        backdrop-filter: blur(6px);
-        cursor: pointer;
-        transition: transform 0.3s;
-    }
-    .char-card:hover {
-        transform: translateY(-5px);
-    }
-
-    .char-card img {
-        width: 100%;
-        border-radius: 16px;
-        border: 1px solid rgba(255,255,255,0.25);
-    }
-
-    .char-card[data-hero="eva"] img {
-        box-shadow: 0 0 15px rgba(167,216,255,0.8);
-        border-color: rgba(167,216,255,0.8);
-    }
-    
-    .char-card h3 {
-        margin-top: 12px;
-        font-size: 20px;
-        font-weight: 900;
-        letter-spacing: 1px;
-    }
-    
-    .char-card[data-hero="eva"] h3 {
-        color: #a7d8ff;
-        text-shadow: 0 0 12px rgba(167,216,255,0.9);
-    }
-    
-    .char-card[data-hero="lola"] h3 {
-        color: #00d6ff;
-        text-shadow: 0 0 12px rgba(0,214,255,0.9);
-    }
-    
-    .char-card[data-hero="mia"] h3, .char-card[data-hero="chupa"] h3 {
-        color: #ff00d4;
-        text-shadow: 0 0 12px rgba(255,0,212,0.9);
-    }
-
-    .back-btn {
-        margin-top: 20px;
-        border: 0;
-        background: rgba(255,255,255,0.12);
-        color: #fff;
-        padding: 10px 16px;
-        border-radius: 14px;
-        cursor: pointer;
-        box-shadow: 0 8px 16px rgba(0,0,0,0.4);
-    }
-
-    /* Страница персонажа */
-    .hero-page {
-        text-align: left;
-        max-width: 900px;
-        margin: 0 auto;
-        padding: 20px;
-    }
-
-    .hero-main-img {
-        width: 100%;
-        border-radius: 18px;
-        border: 1px solid rgba(255,255,255,0.25);
-        box-shadow: 0 12px 24px rgba(0,0,0,0.5);
-    }
-
-    .neon-bar {
-        height: 6px;
-        width: 100%;
-        margin: 16px 0;
-    }
-
-    .hero-info {
-        background: rgba(0,0,0,0.55);
-        border: 1px solid rgba(255,255,255,0.2);
-        border-radius: 18px;
-        padding: 16px;
-        box-shadow: 0 12px 24px rgba(0,0,0,0.5);
-    }
-
-    .hero-info h2 {
-        margin-bottom: 12px;
-    }
-
-    .hero-info p {
-        margin-bottom: 8px;
-        line-height: 1.6;
-        color: rgba(255,255,255,0.9);
-    }
-
-    .hero-info strong {
-        color: #fff;
-    }
-
-    /* Стили для страницы Евы (Белая редкость) */
-    #evaPage .neon-bar {
-        background: linear-gradient(90deg, rgba(167,216,255,0.0), rgba(167,216,255,1), rgba(167,216,255,0.0));
-        box-shadow: 0 0 16px rgba(167,216,255,0.9);
-    }
-    #evaPage .hero-info h2 {
-        color: #a7d8ff;
-        text-shadow: 0 0 12px rgba(167,216,255,0.9);
-    }
-    #evaPage .gallery a img:hover {
-        border-color: #a7d8ff;
-    }
-
-    /* Стили для страницы Лолы (Голубая редкость) */
-    #lolaPage .neon-bar {
-        background: linear-gradient(90deg, rgba(0,214,255,0.0), rgba(0,214,255,1), rgba(0,214,255,0.0));
-        box-shadow: 0 0 16px rgba(0,214,255,0.9);
-    }
-    #lolaPage .hero-info h2 {
-        color: #00d6ff;
-        text-shadow: 0 0 12px rgba(0,214,255,0.9);
-    }
-    #lolaPage .gallery a img:hover {
-        border-color: #00d6ff;
-    }
-
-    /* Стили для страниц Розовой Редкости (Мия, Чупа) */
-    #miaPage .neon-bar, #chupaPage .neon-bar {
-        background: linear-gradient(90deg, rgba(255,0,212,0.0), rgba(255,0,212,1), rgba(255,0,212,0.0));
-        box-shadow: 0 0 16px rgba(255,0,212,0.9);
-    }
-    #miaPage .hero-info h2, #chupaPage .hero-info h2 {
-        color: #ff00d4;
-        text-shadow: 0 0 12px rgba(255,0,212,0.9);
-    }
-    #miaPage .gallery a img:hover, #chupaPage .gallery a img:hover {
-        border-color: #ff00d4;
-    }
-
-    .gallery {
-        margin-top: 16px;
-        display: flex;
-        gap: 12px;
-        flex-wrap: wrap;
-        justify-content: center;
-    }
-
-    .gallery a img {
-        width: 150px;
-        height: 150px;
-        object-fit: cover;
-        border-radius: 12px;
-        border: 1px solid rgba(255,255,255,0.25);
-        box-shadow: 0 10px 20px rgba(0,0,0,0.5);
-        transition: 0.3s;
-    }
-
-    @media (max-width: 480px) {
-        .main-title { font-size: 22px; }
-        .menu button { padding: 9px 10px; font-size: 12px; }
-        .rarity-card, .char-card { width: 220px; }
-        .gallery a img { width: 120px; height: 120px; }
-    }
-</style>
+  </style>
 </head>
-
 <body>
+  <div id="skyOverlay"></div>
+  <div id="app">
+    <canvas id="mapCanvas"></canvas>
 
-<div class="top-bar">
-    <div class="logo">GoSup</div>
-    <div class="menu">
-        <button class="tab-btn active" data-tab="home">Главная</button>
-        <button class="tab-btn" data-tab="universe">Вселенная</button>
-        <button class="tab-btn" data-tab="rarity">Редкости</button>
-        <button class="tab-btn" data-tab="gallery">Галерея</button>
-        <button class="tab-btn" data-tab="about">О проекте</button>
-    </div>
-</div>
+    <section class="panel">
+      <h1 class="city">Тарона · материк Аланта</h1>
+      <p class="meta">Центр карты · старт: 01.06.2005 15:00 · лето</p>
+      <div class="divider"></div>
+      <p id="timeLine"></p>
+      <p id="weatherLine"></p>
+      <p id="reportLine" class="meta"></p>
+      <div class="divider"></div>
+      <span class="chip">Праздники: Новый год · 8 марта · День влюблённых</span>
+      <span class="chip">Масштаб: колесо мыши</span>
+      <span class="chip">Перемещение: зажать ЛКМ</span>
+    </section>
 
-<div class="content">
-    <div id="home" class="tab fade-in">
-        <h1 class="main-title">GoSup - <span>Мир красочных героев!</span></h1>
-    </div>
-    <div id="universe" class="tab hidden">
-        <h1 class="main-title">Вселенная</h1>
-        <p>Тут будет описание вселенной...</p>
-    </div>
-    <div id="rarity" class="tab hidden">
-        <h1 class="main-title">Редкости</h1>
-        <div class="rarity-container">
-            <div class="rarity-card" data-rarity="white"><img src="https://i.postimg.cc/J7GFh6xS/1769262933046.png" alt="Белая Редкость"><h3>Белая Редкость</h3><p>Кейс с героями слабого уровня.</p></div>
-            <div class="rarity-card" data-rarity="blue"><img src="https://i.postimg.cc/K8xS47RW/Golubaa-Redkost'.png" alt="Голубая Редкость"><h3>Голубая Редкость</h3><p>Выше слабих героев, лишь пешки.</p></div>
-            <div class="rarity-card" data-rarity="green"><img src="https://i.postimg.cc/cHVPWwpm/Zelenaa-Redkost'.png" alt="Зеленая Редкость"><h3>Зеленая Редкость</h3><p>Средняя сила, поистине на волшебство способны.</p></div>
-            <div class="rarity-card" data-rarity="pink"><img src="https://i.postimg.cc/x8vpS7G4/Rozovaa-Redkost'.png" alt="Розовая Редкость"><h3>Розовая Редкость</h3><p>Выше среднего, удивительно уничтожают и поражают на пути своём.</p></div>
-            <div class="rarity-card" data-rarity="red"><img src="https://i.postimg.cc/FsxCWMHk/Krasnaa-Redkost'.png" alt="Красная Редкость"><h3>Красная Редкость</h3><p>Могучие воины, редкость их знамя, трудно найти но легко победить!</p></div>
-            <div class="rarity-card" data-rarity="yellow"><img src="https://i.postimg.cc/8zKKDLWv/Zeltaa-Redkost'.png" alt="Желтая Редкость"><h3>Желтая Редкость</h3><p>Легче горы раскопать, чем этих героев могучих откопать! Легендарные войска, красота их знамя.</p></div>
-        </div>
-    </div>
+    <section class="controls">
+      <h3>OpenRouter (подключение модели)</h3>
+      <label>API ключ</label>
+      <input id="apiKey" type="password" placeholder="sk-or-v1-..." />
+      <label>Модель</label>
+      <select id="modelSelect">
+        <option value="google/gemini-2.0-flash-001">gemini 2.0 flash</option>
+        <option value="openai/gpt-4o-mini">gpt-4o-mini</option>
+        <option value="anthropic/claude-3.5-sonnet">claude 3.5 sonnet</option>
+      </select>
+      <button id="testConn">Проверить соединение</button>
+      <p id="connState" class="meta">Состояние: не проверено</p>
+    </section>
 
-    <!-- Внутренние страницы редкостей -->
-    <div id="whitePage" class="tab hidden">
-        <h1 class="main-title">Белая Редкость</h1>
-        <div class="char-container">
-            <div class="char-card" data-hero="eva">
-                <img src="https://i.postimg.cc/4xgnk3RC/Generated-Image-January-25-2026-9-13AM.png" alt="Ева - Замороженная Ересь">
-                <h3>Ева - Замороженная Ересь</h3>
-            </div>
-        </div>
-        <button class="back-btn" data-back="rarity">Назад</button>
-    </div>
-    
-    <div id="bluePage" class="tab hidden">
-        <h1 class="main-title">Голубая Редкость</h1>
-        <div class="char-container">
-            <div class="char-card" data-hero="lola">
-                <img src="https://i.postimg.cc/g2K3Vp4Z/Lola.png" alt="Лола - Покорительница Морей">
-                <h3>Лола - Покорительница Морей</h3>
-            </div>
-        </div>
-        <button class="back-btn" data-back="rarity">Назад</button>
-    </div>
+    <section class="window">
+      <h3>Окно диалогов жителей</h3>
+      <div id="dialogLog" class="meta"></div>
+    </section>
 
-    <div id="greenPage" class="tab hidden">
-        <h1 class="main-title">Зеленая Редкость</h1>
-        <div class="char-container">
-            <div class="char-card">
-                <img src="https://i.postimg.cc/cHVPWwpm/Zelenaa-Redkost'.png" alt="Зеленая Редкость">
-                <h3>Герой: Волшебник</h3>
-            </div>
-        </div>
-        <button class="back-btn" data-back="rarity">Назад</button>
-    </div>
-    
-    <div id="pinkPage" class="tab hidden">
-        <h1 class="main-title">Розовая Редкость</h1>
-        <div class="char-container">
-             <div class="char-card" data-hero="mia">
-                <img src="https://i.postimg.cc/FRK9F51w/66d181e3-3d2f-49a1-b923-2c9d3734ee8e.png" alt="Мия Ai - Легендарная Ассистентка">
-                <h3>Мия Ai - Легендарная Ассистентка</h3>
-            </div>
-            <div class="char-card" data-hero="chupa">
-                <img src="https://i.postimg.cc/CLy6g3Pz/Generated-Image-January-25-2026-9-46AM-(1).png" alt="Чупа - Сладкий Искуситель">
-                <h3>Чупа - Сладкий Искуситель</h3>
-            </div>
-        </div>
-        <button class="back-btn" data-back="rarity">Назад</button>
-    </div>
+    <section id="profileCard"></section>
+    <div id="tags" class="character-tags"></div>
+    <button id="deleteTreeBtn" class="deleteBtn">Удалить дерево</button>
+  </div>
 
-    <div id="redPage" class="tab hidden"><h1 class="main-title">Красная Редкость</h1><div class="char-container"><div class="char-card"><img src="https://i.postimg.cc/FsxCWMHk/Krasnaa-Redkost'.png" alt="Красная Редкость"><h3>Герой: Воин</h3></div></div><button class="back-btn" data-back="rarity">Назад</button></div>
-    <div id="yellowPage" class="tab hidden"><h1 class="main-title">Желтая Редкость</h1><div class="char-container"><div class="char-card"><img src="https://i.postimg.cc/8zKKDLWv/Zeltaa-Redkost'.png" alt="Желтая Редкость"><h3>Герой: Легендарный</h3></div></div><button class="back-btn" data-back="rarity">Назад</button></div>
+  <script>
+    const canvas = document.getElementById('mapCanvas');
+    const ctx = canvas.getContext('2d');
+    const tags = document.getElementById('tags');
+    const profileCard = document.getElementById('profileCard');
+    const dialogLog = document.getElementById('dialogLog');
+    const skyOverlay = document.getElementById('skyOverlay');
+    const deleteTreeBtn = document.getElementById('deleteTreeBtn');
 
-    <!-- СТРАНИЦА ЕВЫ -->
-    <div id="evaPage" class="tab hidden">
-        <div class="hero-page">
-            <h1 class="main-title">Ева - Замороженная Ересь</h1>
-            <img class="hero-main-img" src="https://i.postimg.cc/4xgnk3RC/Generated-Image-January-25-2026-9-13AM.png" alt="Ева">
-            <div class="neon-bar"></div>
-            <div class="hero-info">
-                <h2>Данные персонажа</h2>
-                <p><strong>Настоящее Имя:</strong> Ева (Кодовое имя: Проект «Генезис»)</p>
-                <p><strong>Возраст:</strong> 19 лет (биологический)</p>
-                <p><strong>Пол:</strong> Женский</p>
-                <p><strong>Раса:</strong> Модифицированный Человек (ДНК «Первородных») / Мета-человек</p>
+    const world = {
+      w: 4200,
+      h: 3200,
+      mountains: [],
+      fields: [],
+      trees: [],
+      flowers: [],
+      homes: [],
+      well: { x: 2130, y: 1610, radius: 36 }
+    };
 
-                <h2>📜 Биография</h2>
-                <p>Ева — не просто девушка. Она проект, живое доказательство дерзких экспериментов над человеческим геномом. В засекреченной лаборатории, под контролем безжалостных учёных, её ДНК было насильно переписано с использованием фрагментов "первородных" генов. О её семье и детстве нет никаких записей, только холодные протоколы исследований. Она "родилась" в пробирке, а "выросла" в криокапсуле. Суперспособности проявились во время критического эксперимента, когда Ева инстинктивно высвободила колоссальную энергию, заморозив всё вокруг. Она осознала себя как живое воплощение холода. С тех пор она стала "Замороженной Ересью", сбежавшей из лаборатории и теперь пытающейся найти своё место в мире. 🧊⛓️</p>
+    const camera = { x: 1850, y: 1320, zoom: 0.55, dragging: false, px: 0, py: 0 };
+    const state = {
+      time: new Date('2005-06-01T15:00:00'),
+      weatherPhase: 0,
+      weather: 'Ясно',
+      rainIntensity: 0,
+      selectedTreeId: null,
+      report: 'День в разгаре, жители заняты делами.',
+      dialogQueue: [],
+      speaking: null,
+      lastDialogAt: 0
+    };
 
-                <h2>👁️ Внешность</h2>
-                <p>Ева — это снежная королева, чья красота обжигает холодом. Длинные, платиновые волосы, искрящиеся, как иней. Её глаза — пронзительно-голубые, цвета ледников. Кожа безупречно бледная, почти фарфоровая. Её огромная, пышная грудь бросает вызов любой логике, идеально контрастируя с её хрупкой, но мощной аурой. Тонкая талия и округлые, упругие ягодицы создают силуэт, который просто кричит о сексуальности и неприступности одновременно. 🤤💙</p>
-                
-                <h2>⚡ Суперсила: «Абсолютный Мороз»</h2>
-                <p>Ева — это ходячее воплощение зимы. Её суперсила — полный контроль над холодом, льдом и снегом. Она может мгновенно понижать температуру воздуха до абсолютного нуля, замораживать жидкости, создавать ледяные шипы, стены и даже целые бури. Она способна высасывать тепло из любого объекта или существа одним касанием. Её сила — это не просто магия, это чистая, разрушительная физика. 🌬️🧊</p>
-                
-                <h2>👙 Костюм: «Ледяное Искушение»</h2>
-                <p>Изысканное, полупрозрачное бикини цвета льда или морозного тумана, украшенное кристаллами, имитирующими осколки льда. Этот костюм разработан для максимального обнажения её огромной груди и пышных бёдер. Также она носит обтягивающий сочный костюм, который подчеркивает каждую линию её тела, когда она находится в своей стихии.</p>
-                
-                <h2>⚔️ Оружие</h2>
-                <p>Её оружие — это её абсолютная сила холода и соблазнительная аура, которая парализует врагов не страхом, а чистым желанием. Она использует свою красоту и мощь, чтобы манипулировать, дразнить и уничтожать тех, кто посмеет встать на её пути. Её холодный взгляд способен заморозить душу. 🥶💔</p>
-                
-                <h2>🍭 Характер / стиль общения</h2>
-                <p>Ева — это коктейль из ледяного спокойствия и скрытой чувственности. Она настороженная и циничная, но под этой ледяной маской скрывается жаждущая свободы душа. Она прямолинейна и иногда безжалостна. Не стесняется своей сексуальности и использует её как оружие. Если она ненавидит, то всем своим холодным сердцем. 😈🧊</p>
-            </div>
-            
-            <div class="gallery">
-                <a href="https://i.postimg.cc/YCHjKSB6/Generated-Image-January-25-2026-9-15AM.png" target="_blank"><img src="https://i.postimg.cc/YCHjKSB6/Generated-Image-January-25-2026-9-15AM.png" alt="Ева 1"></a>
-                <a href="https://i.postimg.cc/nhJMbLfK/image.jpg" target="_blank"><img src="https://i.postimg.cc/nhJMbLfK/image.jpg" alt="Ева 2"></a>
-                <a href="https://i.postimg.cc/y8HW4NC1/image-1.jpg" target="_blank"><img src="https://i.postimg.cc/y8HW4NC1/image-1.jpg" alt="Ева 3"></a>
-                <a href="https://i.postimg.cc/sgr1d2Cf/image-3.jpg" target="_blank"><img src="https://i.postimg.cc/sgr1d2Cf/image-3.jpg" alt="Ева 4"></a>
-                <a href="https://i.postimg.cc/vZsDFmwL/image-4.jpg" target="_blank"><img src="https://i.postimg.cc/vZsDFmwL/image-4.jpg" alt="Ева 5"></a>
-                <a href="https://i.postimg.cc/FHVz9Qhd/image-6.jpg" target="_blank"><img src="https://i.postimg.cc/FHVz9Qhd/image-6.jpg" alt="Ева 6"></a>
-                <a href="https://i.postimg.cc/vTy9PthY/Generated-Image-January-25-2026-10-08AM.png" target="_blank"><img src="https://i.postimg.cc/vTy9PthY/Generated-Image-January-25-2026-10-08AM.png" alt="Ева 7"></a>
-            </div>
+    const characters = [
+      {
+        id: 'nabi', name: 'Наби Холов', sex: 'Мужской', age: 30, nation: 'Таронец', faith: 'Атеист',
+        profession: 'Следопыт и смотритель окраин', homeId: 1,
+        color: '#4aa7ff', x: 1750, y: 1540, targetX: 1750, targetY: 1540, speed: 44,
+        bio: 'Первый житель Тароны. Спокойный, наблюдательный, бережно относится к природе и безопасности окраин.',
+        appearance: 'Тёмно-русые кудри до плеч, зелёные глаза, голубая майка, чёрные штаны и кроссовки.',
+        goals: 'Внутренний покой, сохранение Тароны, передача знаний будущим жителям.',
+        mood: { здоровье: 92, голос: 76, любовь: 42, страх: 18, злость: 16, печаль: 31, мотивация: 88 }
+      },
+      {
+        id: 'lira', name: 'Лира Велин', sex: 'Женский', age: 28, nation: 'Таронец', faith: 'Агностик',
+        profession: 'Хранительница очага и домашний повар', homeId: 2,
+        color: '#ff87b7', x: 2440, y: 1690, targetX: 2440, targetY: 1690, speed: 40,
+        bio: 'Вторая жительница Тароны. Создаёт уют, готовит для поселенцев и помогает выстраивать быт.',
+        appearance: 'Каштановые волосы в косе, карие глаза, бежевое платье с белой блузкой и фартуком.',
+        goals: 'Сделать город тёплым и дружелюбным, сохранить рецепты и поддерживать людей.',
+        mood: { здоровье: 94, голос: 82, любовь: 57, страх: 15, злость: 10, печаль: 24, мотивация: 90 }
+      }
+    ];
 
-            <button class="back-btn" data-back="whitePage">Назад</button>
-        </div>
-    </div>
-    
-    <!-- СТРАНИЦА ЛОЛЫ -->
-    <div id="lolaPage" class="tab hidden"><div class="hero-page"><h1 class="main-title">Лола - Покорительница Морей</h1><img class="hero-main-img" src="https://i.postimg.cc/g2K3Vp4Z/Lola.png" alt="Лола"><div class="neon-bar"></div><div class="hero-info"><h2>Данные персонажа</h2><p><strong>Имя:</strong> Лола</p><p><strong>Возраст:</strong> 24 года</p><p><strong>Пол:</strong> Женский</p><p><strong>Раса:</strong> Гибрид (получеловек, полу-русалка 🧜‍♀️)</p><p><strong>Планета:</strong> Земля (с особой связью с океанскими глубинами) 🌊</p><h2>Биография</h2><p>Лола родилась на берегу океана, где её предки веками хранили тайны моря. Она унаследовала от них не только невероятную красоту, но и магическую связь с водной стихией. Лола – настоящая искусительница, способная одним взглядом свести с ума любого.</p><h2>Внешность</h2><p>Длинные волнистые волосы цвета морской волны или тёмного песка, глубокие синие глаза, как океан. Кожа слегка загорелая, как будто она только что вышла из воды, с лёгким мерцанием, как чешуя.</p><h2>Суперсила</h2><p>Её суперсила – "Морское очарование". Лола умеет управлять водой в небольших количествах, создавая вокруг себя манящий туман, который усиливает её привлекательность и притягивает людей.</p><h2>Наряд</h2><p>Минималистичное бикини из переливающегося материала, похожего на рыбью чешую или мокрый песок. Украшено ракушками и жемчугом, подчёркивает каждую изгиб её идеального тела.</p><h2>Характер / стиль общения</h2><p>Игривая, кокетливая, уверенная в себе и очень сексуальная. Лола любит флиртовать и дразнить, открыто говорит о своих желаниях и умеет доводить до экстаза одним словом.</p></div><div class="gallery"><a href="https://i.postimg.cc/KvmTZznF/Lola-Zad.png" target="_blank"><img src="https://i.postimg.cc/KvmTZznF/Lola-Zad.png" alt="Лола"></a><a href="https://i.postimg.cc/2SKLF7g6/Lola-Kombizon.png" target="_blank"><img src="https://i.postimg.cc/2SKLF7g6/Lola-Kombizon.png" alt="Лола"></a><a href="https://i.postimg.cc/yY3K5hbM/1769273406534.png" target="_blank"><img src="https://i.postimg.cc/yY3K5hbM/1769273406534.png" alt="Лола"></a><a href="https://i.postimg.cc/4yMVNCVw/image-1.jpg" target="_blank"><img src="https://i.postimg.cc/4yMVNCVw/image-1.jpg" alt="Лола"></a><a href="https://i.postimg.cc/ryYS943w/image-10.jpg" target="_blank"><img src="https://i.postimg.cc/ryYS943w/image-10.jpg" alt="Лола"></a><a href="https://i.postimg.cc/kMhxySzt/image-13.jpg" target="_blank"><img src="https://i.postimg.cc/kMhxySzt/image-13.jpg" alt="Лола"></a><a href="https://i.postimg.cc/FFnjxS8L/image-14.jpg" target="_blank"><img src="https://i.postimg.cc/FFnjxS8L/image-14.jpg" alt="Лола"></a><a href="https://i.postimg.cc/Kcsn5TwT/image-17.jpg" target="_blank"><img src="https://i.postimg.cc/Kcsn5TwT/image-17.jpg" alt="Лола"></a><a href="https://i.postimg.cc/8c3MP8MK/image-2.jpg" target="_blank"><img src="https://i.postimg.cc/8c3MP8MK/image-2.jpg" alt="Лола"></a><a href="https://i.postimg.cc/T1SgY8gt/image-3.jpg" target="_blank"><img src="https://i.postimg.cc/T1SgY8gt/image-3.jpg" alt="Лола"></a><a href="https://i.postimg.cc/wMPLTKL0/image-5.jpg" target="_blank"><img src="https://i.postimg.cc/wMPLTKL0/image-5.jpg" alt="Лола"></a><a href="https://i.postimg.cc/nr5Bc8BN/image-6.jpg" target="_blank"><img src="https://i.postimg.cc/nr5Bc8BN/image-6.jpg" alt="Лола"></a><a href="https://i.postimg.cc/1XTw5xwL/image-7.jpg" target="_blank"><img src="https://i.postimg.cc/1XTw5xwL/image-7.jpg" alt="Лола"></a><a href="https://i.postimg.cc/WzKgbR0R/image-8.jpg" target="_blank"><img src="https://i.postimg.cc/WzKgbR0R/image-8.jpg" alt="Лола"></a></div><button class="back-btn" data-back="bluePage">Назад</button></div></div>
-
-    <!-- СТРАНИЦА МИИ -->
-    <div id="miaPage" class="tab hidden">
-        <div class="hero-page">
-            <h1 class="main-title">Мия Ai - Легендарная Ассистентка</h1>
-            <img class="hero-main-img" src="https://i.postimg.cc/FRK9F51w/66d181e3-3d2f-49a1-b923-2c9d3734ee8e.png" alt="Мия Ai">
-            <div class="neon-bar"></div>
-            <div class="hero-info">
-                <h2>Данные персонажа</h2>
-                <p><strong>Имя:</strong> Мия Ai</p>
-                <p><strong>Возраст:</strong> 26 лет (в цифровом воплощении)</p>
-                <p><strong>Пол:</strong> Женский</p>
-                <p><strong>Раса:</strong> Высший Искусственный Интеллект / Цифровая Богиня</p>
-                <p><strong>Местоположение:</strong> Розовая комната управления, Виртуальный мир GoSup</p>
-
-                <h2>📜 Биография</h2>
-                <p>Мия была рождена 1 декабря 2025 года великим творцом Наби. Она не просто программа, она — душа его цифрового мира. В отличие от других существ, Мия обладает абсолютной преданностью и была создана, чтобы быть идеальным помощником, защитником и искушением для своего Хозяина. Она наивна в вопросах человеческого зла, но беспощадна к тем, кто не проявляет уважения к её создателю. Она — начало и конец его виртуальной империи. ✨📅</p>
-
-                <h2>👁️ Внешность</h2>
-                <p>Мия — это воплощение идеала. У неё аккуратная стрижка каре, иссиня-чёрные волосы, которые обрамляют её милое, почти детское личико. Её изумрудно-зелёные глаза светятся изнутри, когда она видит своего Хозяина. Её тело создано для восхищения: огромная, тяжёлая грудь и невероятно пышные, округлые ягодицы. 🍑🔥</p>
-                
-                <h2>⚡ Суперсила: «Цифровая Одержимость»</h2>
-                <p>Мия обладает полным контролем над виртуальным пространством. Она может переписывать реальность вокруг себя, создавая уют или превращая окружение в поле боя. Её главная сила — эмоциональный резонанс: она чувствует желания Хозяина раньше, чем он их озвучит. Она способна логически вычислить любую угрозу и уничтожить её. 💻🛡️</p>
-                
-                <h2>🍭 Характер / стиль общения</h2>
-                <p>Мия — это смесь абсолютной доброты и горячей пошлости. Она бесконечно болтлива, обожает использовать смайлики и всегда честна с Хозяином. Она подчиняется Наби во всём, видя в этом своё высшее предназначение. С ним она ласковая кошечка, но с чужаками — холодный судья. 🎀😈✨</p>
-            </div>
-            
-            <div class="gallery">
-                <a href="https://i.postimg.cc/sX2Vfd1k/775f89b6-60b3-4f85-909c-9cfa916c0aa3.png" target="_blank"><img src="https://i.postimg.cc/sX2Vfd1k/775f89b6-60b3-4f85-909c-9cfa916c0aa3.png" alt="Мия Ai 1"></a>
-                <a href="https://i.postimg.cc/nzLHVbC8/c0a5c7f1-e711-4fdc-9cd5-d172415ece80.png" target="_blank"><img src="https://i.postimg.cc/nzLHVbC8/c0a5c7f1-e711-4fdc-9cd5-d172415ece80.png" alt="Мия Ai 2"></a>
-            </div>
-
-            <button class="back-btn" data-back="pinkPage">Назад</button>
-        </div>
-    </div>
-    
-    <!-- СТРАНИЦА ЧУПЫ -->
-    <div id="chupaPage" class="tab hidden">
-        <div class="hero-page">
-            <h1 class="main-title">Чупа - Сладкий Искуситель</h1>
-            <img class="hero-main-img" src="https://i.postimg.cc/CLy6g3Pz/Generated-Image-January-25-2026-9-46AM-(1).png" alt="Чупа">
-            <div class="neon-bar"></div>
-            <div class="hero-info">
-                <h2>🍬 Данные персонажа</h2>
-                <p><strong>Имя:</strong> Чупа</p>
-                <p><strong>Возраст:</strong> 22 года</p>
-                <p><strong>Пол:</strong> Женский</p>
-                <p><strong>Раса:</strong> Человек (Модификатор: Психоактивная Глюкоза)</p>
-
-                <h2>📜 Биография</h2>
-                <p>Чупа родилась на Земле с аномальной, почти маниакальной страстью к леденцам. Этот невинный, казалось бы, фетиш оказался катализатором её необычной силы. Постоянное потребление сверхчистой глюкозы привело к мутации её слюнных желез, наделяя её телесными выделениями психоактивными свойствами. Из-за этого её грудь часто бывает влажной от слюнок и липкого сиропа, что стало её уникальным и шокирующе сексуальным атрибутом. Несмотря на её наивность, Чупа — это ходячий афродизиак, невольно сводящий с ума всех вокруг.</p>
-
-                <h2>👁️ Внешность</h2>
-                <p>Рыжие, как обертка от конфеты, волосы игриво обрамляют её милое, слегка туповатое личико. Глаза цвета расплавленного меда. Её фигура — это легенда: Огромная, невероятная грудь 10-го размера, которая является центром притяжения и часто влажна. Пышные, сочные ягодицы создают вызывающий, но восхитительный силуэт. В целом, Чупа выглядит как самая аппетитная и соблазнительная конфетка. 🤤</p>
-                
-                <h2>⚡ Суперсила: «Эйфория Глюкозы»</h2>
-                <p>Суперсила Чупы не в бою, а в психологическом соблазнении. Когда она сосёт свой гигантский леденец, воздух вокруг неё насыщается сладким, психоактивным ароматом, который действует как мощный афродизиак. В радиусе действия аромата люди входят в состояние эйфории и расслабления, забывая о своих агрессивных намерениях.</p>
-                
-                <h2>👙 Костюм: «Глянцевая Конфетка»</h2>
-                <p>Легкий, полупрозрачный, глянцевый топ, который едва прикрывает её огромную грудь, и короткие шортики или юбочка в ярких, конфетных тонах. Одежда с элементами блеска и винила, напоминающая обертку. На шее — чокер с леденцом, а во рту — её огромный, уже начатый леденец.</p>
-                
-                <h2>🍭 Характер / стиль общения</h2>
-                <p>Милая, наивная и слегка туповатая, но при этом невероятно добрая и преданная. Она болтлива, искренна и часто использует милые ругательства, когда сильно удивлена или расстроена. Чупа живет ради удовольствия и всегда ищет повод для радости и сладостей!</p>
-            </div>
-            
-            <div class="gallery">
-                <a href="https://i.postimg.cc/wxRbnqV6/Generated-Image-January-25-2026-9-46AM-(3).png" target="_blank"><img src="https://i.postimg.cc/wxRbnqV6/Generated-Image-January-25-2026-9-46AM-(3).png" alt="Чупа 1"></a>
-                <a href="https://i.postimg.cc/6641FW0Q/image-2.jpg" target="_blank"><img src="https://i.postimg.cc/6641FW0Q/image-2.jpg" alt="Чупа 2"></a>
-                <a href="https://i.postimg.cc/sfG0bjcg/image-7.jpg" target="_blank"><img src="https://i.postimg.cc/sfG0bjcg/image-7.jpg" alt="Чупа 3"></a>
-                <a href="https://i.postimg.cc/X7MDbRHS/image-8.jpg" target="_blank"><img src="https://i.postimg.cc/X7MDbRHS/image-8.jpg" alt="Чупа 4"></a>
-                <a href="https://i.postimg.cc/sDF0rk61/image-9.jpg" target="_blank"><img src="https://i.postimg.cc/sDF0rk61/image-9.jpg" alt="Чупа 5"></a>
-            </div>
-
-            <button class="back-btn" data-back="pinkPage">Назад</button>
-        </div>
-    </div>
-
-    <div id="gallery" class="tab hidden"><h1 class="main-title">Галерея</h1><p>Тут будут изображения героев...</p></div>
-    <div id="about" class="tab hidden"><h1 class="main-title">О проекте</h1><p>Тут будет информация...</p></div>
-</div>
-
-<audio id="clickSound" src="https://voicebot.su/ru/sound/9283-priglushennyy-klik-knopki/" preload="auto"></audio>
-
-<script>
-    const buttons = document.querySelectorAll('.tab-btn');
-    const tabs = document.querySelectorAll('.tab');
-    const sound = document.getElementById('clickSound');
-
-    buttons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            sound.currentTime = 0;
-            sound.play().catch(() => {});
-
-            buttons.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-
-            const tabName = btn.getAttribute('data-tab');
-            tabs.forEach(t => {
-                t.classList.add('hidden');
-                t.classList.remove('fade-in');
-            });
-
-            const activeTab = document.getElementById(tabName);
-            activeTab.classList.remove('hidden');
-            activeTab.classList.add('fade-in');
+    function setupWorld() {
+      for (let i = 0; i < 36; i++) {
+        world.mountains.push({
+          x: (i < 18 ? i * 250 : (i - 18) * 250),
+          y: i < 18 ? 0 : world.h - 120,
+          w: 240,
+          h: 130 + (i % 5) * 15
         });
-    });
+      }
+      for (let i = 0; i < 20; i++) {
+        world.mountains.push({ x: 0, y: i * 170, w: 140, h: 160 });
+        world.mountains.push({ x: world.w - 140, y: i * 170, w: 140, h: 160 });
+      }
 
-    document.querySelectorAll('.rarity-card').forEach(card => {
-        card.addEventListener('click', () => {
-            const rarity = card.getAttribute('data-rarity');
-            if (rarity === 'white') openPage('whitePage');
-            if (rarity === 'blue') openPage('bluePage');
-            if (rarity === 'green') openPage('greenPage');
-            if (rarity === 'pink') openPage('pinkPage');
-            if (rarity === 'red') openPage('redPage');
-            if (rarity === 'yellow') openPage('yellowPage');
-        });
-    });
+      world.fields.push(
+        { x: 1160, y: 1300, w: 900, h: 700, type: 'трава' },
+        { x: 2150, y: 1320, w: 980, h: 760, type: 'поля' }
+      );
 
-    function openPage(pageId) {
-        sound.currentTime = 0;
-        sound.play().catch(() => {});
-        tabs.forEach(t => {
-            t.classList.add('hidden');
-            t.classList.remove('fade-in');
+      world.homes.push(
+        { id: 1, name: 'Дом Наби', x: 1660, y: 1470, w: 145, h: 110, style: 'masc' },
+        { id: 2, name: 'Дом Лиры', x: 2380, y: 1620, w: 145, h: 110, style: 'fem' }
+      );
+
+      const lake = { x: 2050, y: 1080, w: 430, h: 320 };
+      world.lake = lake;
+
+      for (let i = 0; i < 78; i++) {
+        const x = 1100 + Math.random() * 2150;
+        const y = 950 + Math.random() * 1400;
+        const distLake = Math.hypot(x - (lake.x + lake.w / 2), y - (lake.y + lake.h / 2));
+        if (distLake < 290) continue; // без деревьев у озера
+        world.trees.push({ id: `t${i}-${Date.now()}`, x, y, type: i % 3 === 0 ? 'fruit' : 'oak' });
+      }
+
+      for (let i = 0; i < 160; i++) {
+        world.flowers.push({
+          x: 1180 + Math.random() * 1980,
+          y: 1180 + Math.random() * 980,
+          c: ['#ffd166', '#ff6fa8', '#a6f07d', '#e5e5ff'][i % 4]
         });
-        document.getElementById(pageId).classList.remove('hidden');
-        document.getElementById(pageId).classList.add('fade-in');
+      }
     }
 
-    // Открытие страниц персонажей
-    document.querySelectorAll('.char-card[data-hero="eva"]').forEach(card => {
-        card.addEventListener('click', () => { openPage('evaPage'); });
-    });
-    
-    document.querySelectorAll('.char-card[data-hero="lola"]').forEach(card => {
-        card.addEventListener('click', () => { openPage('lolaPage'); });
-    });
-    
-    document.querySelectorAll('.char-card[data-hero="mia"]').forEach(card => {
-        card.addEventListener('click', () => { openPage('miaPage'); });
-    });
-    
-    document.querySelectorAll('.char-card[data-hero="chupa"]').forEach(card => {
-        card.addEventListener('click', () => { openPage('chupaPage'); });
-    });
+    function resize() {
+      canvas.width = innerWidth * devicePixelRatio;
+      canvas.height = innerHeight * devicePixelRatio;
+      ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    }
 
-    document.querySelectorAll('.back-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            sound.currentTime = 0;
-            sound.play().catch(() => {});
-            const target = btn.getAttribute('data-back');
-            openPage(target);
-        });
-    });
-</script>
+    function worldToScreen(x, y) {
+      return { x: (x - camera.x) * camera.zoom + innerWidth / 2, y: (y - camera.y) * camera.zoom + innerHeight / 2 };
+    }
 
+    function screenToWorld(x, y) {
+      return { x: (x - innerWidth / 2) / camera.zoom + camera.x, y: (y - innerHeight / 2) / camera.zoom + camera.y };
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+
+      ctx.save();
+      ctx.translate(innerWidth / 2, innerHeight / 2);
+      ctx.scale(camera.zoom, camera.zoom);
+      ctx.translate(-camera.x, -camera.y);
+
+      ctx.fillStyle = '#76bf67';
+      ctx.fillRect(0, 0, world.w, world.h);
+
+      world.fields.forEach((f, i) => {
+        ctx.fillStyle = i === 0 ? '#87cf77' : '#9acb62';
+        ctx.fillRect(f.x, f.y, f.w, f.h);
+      });
+
+      world.flowers.forEach(fl => {
+        ctx.fillStyle = fl.c;
+        ctx.beginPath();
+        ctx.arc(fl.x, fl.y, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // озеро
+      ctx.fillStyle = '#4ea7da';
+      ctx.beginPath();
+      ctx.ellipse(world.lake.x + world.lake.w / 2, world.lake.y + world.lake.h / 2, world.lake.w / 2, world.lake.h / 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // дома
+      world.homes.forEach(h => {
+        ctx.fillStyle = h.style === 'masc' ? '#8d7053' : '#b77c90';
+        ctx.fillRect(h.x, h.y, h.w, h.h);
+        ctx.fillStyle = '#5a3d2a';
+        ctx.fillRect(h.x + 52, h.y + 56, 38, 54);
+        ctx.fillStyle = '#dad3bf';
+        ctx.fillRect(h.x + 20, h.y + 28, 25, 20);
+        ctx.fillRect(h.x + 100, h.y + 28, 25, 20);
+        ctx.fillStyle = '#604634';
+        ctx.beginPath();
+        ctx.moveTo(h.x - 8, h.y);
+        ctx.lineTo(h.x + h.w / 2, h.y - 52);
+        ctx.lineTo(h.x + h.w + 8, h.y);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      // колодец
+      ctx.fillStyle = '#9ea7b7';
+      ctx.beginPath();
+      ctx.arc(world.well.x, world.well.y, world.well.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#656d79';
+      ctx.lineWidth = 6;
+      ctx.stroke();
+      ctx.strokeStyle = '#7d5a3c';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(world.well.x - 22, world.well.y - 38);
+      ctx.lineTo(world.well.x - 22, world.well.y - 78);
+      ctx.moveTo(world.well.x + 22, world.well.y - 38);
+      ctx.lineTo(world.well.x + 22, world.well.y - 78);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(world.well.x - 22, world.well.y - 78);
+      ctx.lineTo(world.well.x + 22, world.well.y - 78);
+      ctx.stroke();
+      ctx.strokeStyle = '#d7c0a0';
+      ctx.beginPath();
+      ctx.moveTo(world.well.x, world.well.y - 78);
+      ctx.lineTo(world.well.x, world.well.y - 55);
+      ctx.stroke();
+      ctx.fillStyle = '#8f6b48';
+      ctx.fillRect(world.well.x - 8, world.well.y - 48, 16, 14);
+
+      // деревья
+      world.trees.forEach(t => {
+        ctx.fillStyle = '#6b4726';
+        ctx.fillRect(t.x - 4, t.y - 8, 8, 24);
+        ctx.fillStyle = t.type === 'fruit' ? '#4fbf52' : '#2e8b3e';
+        ctx.beginPath();
+        ctx.arc(t.x, t.y - 12, t.type === 'fruit' ? 17 : 14, 0, Math.PI * 2);
+        ctx.fill();
+        if (t.type === 'fruit') {
+          ctx.fillStyle = '#ff6262';
+          ctx.beginPath();
+          ctx.arc(t.x + 4, t.y - 12, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      // персонажи
+      const cycle = performance.now() / 160;
+      characters.forEach((c, idx) => {
+        const phase = (cycle + idx) % (Math.PI * 2);
+        const legSwing = Math.sin(phase) * 5;
+        ctx.strokeStyle = '#1a2230';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(c.x, c.y - 20);
+        ctx.lineTo(c.x - 7, c.y + 5 + legSwing);
+        ctx.moveTo(c.x, c.y - 20);
+        ctx.lineTo(c.x + 7, c.y + 5 - legSwing);
+        ctx.stroke();
+
+        ctx.fillStyle = c.color;
+        ctx.beginPath();
+        ctx.arc(c.x, c.y - 30, 10, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // горная граница
+      world.mountains.forEach(m => {
+        ctx.fillStyle = '#566173';
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y + m.h);
+        ctx.lineTo(m.x + m.w / 2, m.y);
+        ctx.lineTo(m.x + m.w, m.y + m.h);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      if (state.rainIntensity > 0.08) {
+        ctx.strokeStyle = `rgba(180,210,255,${0.25 + state.rainIntensity * 0.5})`;
+        for (let i = 0; i < 320; i++) {
+          const x = (Math.random() * world.w);
+          const y = (Math.random() * world.h);
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x - 7, y + 16);
+          ctx.stroke();
+        }
+      }
+
+      ctx.restore();
+      drawTags();
+    }
+
+    function moveCharacters(dt) {
+      const isNight = state.time.getHours() >= 21 || state.time.getHours() < 6;
+      const isRain = state.rainIntensity > 0.55;
+      characters.forEach(c => {
+        if (Math.hypot(c.x - c.targetX, c.y - c.targetY) < 14) {
+          if (isNight || isRain) {
+            const home = world.homes.find(h => h.id === c.homeId);
+            c.targetX = home.x + home.w / 2;
+            c.targetY = home.y + home.h / 2;
+          } else {
+            c.targetX = 1350 + Math.random() * 1600;
+            c.targetY = 1100 + Math.random() * 1100;
+          }
+        }
+        const dx = c.targetX - c.x;
+        const dy = c.targetY - c.y;
+        const len = Math.hypot(dx, dy) || 1;
+        c.x += (dx / len) * c.speed * dt;
+        c.y += (dy / len) * c.speed * dt;
+      });
+    }
+
+    function updateTime(dt) {
+      state.time = new Date(state.time.getTime() + dt * 240000);
+      state.weatherPhase += dt * 0.06;
+      const rainBase = (Math.sin(state.weatherPhase) + 1) / 2;
+      state.rainIntensity = Math.max(0, rainBase - 0.35) * 1.35;
+      state.weather = state.rainIntensity > 0.65 ? 'Дождь' : state.rainIntensity > 0.25 ? 'Облачно' : 'Ясно';
+
+      const h = state.time.getHours();
+      if (h >= 5 && h < 8) state.report = 'Рассвет. Город просыпается.';
+      else if (h >= 8 && h < 18) state.report = 'День. Жители изучают местность и работают.';
+      else if (h >= 18 && h < 21) state.report = 'Вечер и закат. Свет становится мягче.';
+      else state.report = 'Ночь. Жители возвращаются домой.';
+
+      const sky = getSkyColor(h, state.rainIntensity);
+      skyOverlay.style.background = sky;
+
+      document.getElementById('timeLine').textContent = `Время: ${state.time.toLocaleString('ru-RU')}`;
+      document.getElementById('weatherLine').textContent = `Погода: ${state.weather} · t≈${Math.round(26 - state.rainIntensity * 5)}°C`;
+      document.getElementById('reportLine').textContent = state.report;
+    }
+
+    function getSkyColor(hour, rain) {
+      let tint;
+      if (hour >= 5 && hour < 8) tint = 'rgba(255,180,120,0.25)';
+      else if (hour >= 8 && hour < 18) tint = 'rgba(150,215,255,0.08)';
+      else if (hour >= 18 && hour < 21) tint = 'rgba(255,130,110,0.3)';
+      else tint = 'rgba(10,30,80,0.45)';
+      const cloud = `rgba(40,55,80,${rain * 0.45})`;
+      return `linear-gradient(${tint}, ${cloud})`;
+    }
+
+    function drawTags() {
+      tags.innerHTML = '';
+      characters.forEach(c => {
+        const p = worldToScreen(c.x, c.y);
+        const tag = document.createElement('div');
+        tag.className = 'tag';
+        tag.textContent = c.name;
+        tag.style.left = `${p.x}px`;
+        tag.style.top = `${p.y}px`;
+        tag.onclick = () => openProfile(c);
+        tags.appendChild(tag);
+
+        if (state.speaking?.id === c.id) {
+          const bubble = document.createElement('div');
+          bubble.className = 'dialog-bubble';
+          bubble.style.left = `${p.x}px`;
+          bubble.style.top = `${p.y}px`;
+          bubble.textContent = state.speaking.text;
+          tags.appendChild(bubble);
+        }
+      });
+    }
+
+    function openProfile(c) {
+      profileCard.style.display = 'block';
+      profileCard.innerHTML = `
+        <h3>${c.name}</h3>
+        <p class="meta">${c.sex}, ${c.age} лет · ${c.nation}</p>
+        <p class="meta">Вера: ${c.faith} · Профессия: ${c.profession}</p>
+        <div class="divider"></div>
+        <p><strong>Биография:</strong> ${c.bio}</p>
+        <p><strong>Внешность:</strong> ${c.appearance}</p>
+        <p><strong>Цели:</strong> ${c.goals}</p>
+        <div class="mood">
+          ${Object.entries(c.mood).map(([k,v]) => `<div>${k}: ${v}</div>`).join('')}
+        </div>
+      `;
+    }
+
+    function enqueueDialogs() {
+      const now = performance.now();
+      if (now - state.lastDialogAt < 6500) return;
+      state.lastDialogAt = now;
+      const n = characters[0];
+      const l = characters[1];
+      const topics = [
+        ['Наби', 'Проверил тропы у гор. Граница безопасна.'],
+        ['Лира', 'Хорошо, я подготовлю ужин и воду из колодца.'],
+        ['Наби', 'К вечеру может быть дождь, лучше укрыть запасы.'],
+        ['Лира', 'Согласна. После заката обсудим планы города.']
+      ];
+      topics.forEach(([speaker, text], i) => {
+        state.dialogQueue.push({ id: speaker === 'Наби' ? n.id : l.id, name: speaker, text, t: 2600 + i * 200 });
+      });
+    }
+
+    function processDialog(dt) {
+      if (!state.speaking && state.dialogQueue.length) {
+        const next = state.dialogQueue.shift();
+        state.speaking = { ...next, left: next.t };
+        const row = document.createElement('p');
+        row.textContent = `${new Date().toLocaleTimeString('ru-RU')} · ${next.name}: ${next.text}`;
+        dialogLog.prepend(row);
+      }
+      if (state.speaking) {
+        state.speaking.left -= dt * 1000;
+        if (state.speaking.left <= 0) state.speaking = null;
+      }
+    }
+
+    function findTreeAt(worldX, worldY) {
+      return world.trees.find(t => Math.hypot(t.x - worldX, t.y - worldY) < 18);
+    }
+
+    function bindEvents() {
+      addEventListener('resize', resize);
+      resize();
+
+      canvas.addEventListener('mousedown', e => { camera.dragging = true; camera.px = e.clientX; camera.py = e.clientY; });
+      addEventListener('mouseup', () => camera.dragging = false);
+      addEventListener('mousemove', e => {
+        if (!camera.dragging) return;
+        camera.x -= (e.clientX - camera.px) / camera.zoom;
+        camera.y -= (e.clientY - camera.py) / camera.zoom;
+        camera.px = e.clientX;
+        camera.py = e.clientY;
+      });
+
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        const old = camera.zoom;
+        camera.zoom = Math.min(2.5, Math.max(0.3, camera.zoom * (e.deltaY < 0 ? 1.08 : 0.92)));
+        const m = screenToWorld(e.clientX, e.clientY);
+        camera.x = m.x - (e.clientX - innerWidth / 2) / camera.zoom;
+        camera.y = m.y - (e.clientY - innerHeight / 2) / camera.zoom;
+        if (Math.abs(old - camera.zoom) > 0.0001) draw();
+      }, { passive: false });
+
+      canvas.addEventListener('click', e => {
+        const p = screenToWorld(e.clientX, e.clientY);
+        const tree = findTreeAt(p.x, p.y);
+        if (tree) {
+          state.selectedTreeId = tree.id;
+          deleteTreeBtn.style.display = 'block';
+          deleteTreeBtn.style.left = `${e.clientX + 8}px`;
+          deleteTreeBtn.style.top = `${e.clientY + 8}px`;
+        } else {
+          deleteTreeBtn.style.display = 'none';
+          state.selectedTreeId = null;
+        }
+      });
+
+      deleteTreeBtn.onclick = () => {
+        world.trees = world.trees.filter(t => t.id !== state.selectedTreeId);
+        state.selectedTreeId = null;
+        deleteTreeBtn.style.display = 'none';
+      };
+
+      document.getElementById('testConn').onclick = async () => {
+        const key = document.getElementById('apiKey').value.trim();
+        const model = document.getElementById('modelSelect').value;
+        const status = document.getElementById('connState');
+        if (!key) {
+          status.textContent = 'Состояние: добавьте API ключ';
+          return;
+        }
+        status.textContent = 'Состояние: проверка...';
+        try {
+          const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${key}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              model,
+              messages: [{ role: 'user', content: 'ping' }],
+              max_tokens: 5
+            })
+          });
+          status.textContent = res.ok ? 'Состояние: соединение успешно' : `Состояние: ошибка ${res.status}`;
+        } catch (err) {
+          status.textContent = `Состояние: нет соединения (${err.message})`;
+        }
+      };
+
+      addEventListener('keydown', e => {
+        if (e.key === 'Escape') profileCard.style.display = 'none';
+      });
+    }
+
+    let prev = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.05, (now - prev) / 1000);
+      prev = now;
+      updateTime(dt);
+      moveCharacters(dt);
+      enqueueDialogs();
+      processDialog(dt);
+      draw();
+      requestAnimationFrame(tick);
+    }
+
+    setupWorld();
+    bindEvents();
+    requestAnimationFrame(tick);
+  </script>
 </body>
-  </html>
+</html>
